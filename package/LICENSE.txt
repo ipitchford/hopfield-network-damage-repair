@@ -1,0 +1,8 @@
+CC0 1.0 Universal
+
+To the extent possible under law, the author of this package has waived all copyright and related or
+neighbouring rights to it, worldwide. This covers the programs, data, expected output and documentation
+in this directory. It does not cover python-flint, Arb, NumPy or other software that must be installed
+separately.
+
+The full text of the dedication is at https://creativecommons.org/publicdomain/zero/1.0/legalcode

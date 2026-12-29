@@ -1,0 +1,45 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Digests of every shipped file
+        run: |
+          sha256sum -c --strict --quiet SHA256SUMS
+          cd package
+          sha256sum -c --strict --quiet SHA256SUMS
+      - name: python-flint (the version used before release)
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: python-flint==0.9.0
+      - name: Replay with altered copies, without and with optimisation
+        run: |
+          set -euo pipefail
+          python3 -B package/replay.py > "$RUNNER_TEMP/plain.log" 2>&1 &
+          first=$!
+          PYTHONOPTIMIZE=1 python3 -B package/replay.py > "$RUNNER_TEMP/optimised.log" 2>&1 &
+          second=$!
+          code=0
+          wait "$first" || code=1
+          wait "$second" || code=1
+          tail -n 24 "$RUNNER_TEMP/plain.log"
+          tail -n 24 "$RUNNER_TEMP/optimised.log"
+          test "$code" = 0
+          test "$(tail -n 1 "$RUNNER_TEMP/plain.log")" = "ALL PASS"
+          test "$(tail -n 1 "$RUNNER_TEMP/optimised.log")" = "ALL PASS"
+      - name: No shipped file changed
+        run: |
+          sha256sum -c --strict --quiet SHA256SUMS

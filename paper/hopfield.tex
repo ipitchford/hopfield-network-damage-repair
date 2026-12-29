@@ -1,0 +1,1112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,enumitem,float,needspace}
+\usepackage[skip=7pt]{caption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How much damage can a Hopfield network repair?},pdfauthor={Anonymous}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{thmA}{Theorem A}
+\newtheorem*{thmB}{Theorem B}
+\newtheorem*{thmC}{Theorem C}
+\newtheorem*{thmD}{Theorem D}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ang}[1]{\langle #1\rangle}
+\newcommand{\sh}{\Sigma_r}
+\newcommand{\eq}{{=}}
+\newcommand{\nq}{{\neq}}
+\newcommand{\prog}[1]{\texttt{#1}}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\allowdisplaybreaks[1]
+\emergencystretch=2em
+\title{\bfseries How much damage can a Hopfield network repair?\\[2pt]
+\large Recall of every stored pattern at explicit loads}
+\author{Anonymous}
+\date{29 December 2026\\[2pt] {\small Version 0.1.0-candidate, unrefereed. \href{https://doi.org/10.5281/zenodo.25764802}{doi:10.5281/zenodo.25764802}}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+A Hopfield network stores $M$ patterns of $N$ signs in one symmetric matrix and tries to restore a damaged
+pattern by letting each unit follow the sign of its input. For independent random patterns and the zero-diagonal Hebb rule
+we prove recall guarantees with explicit numbers. At load $M/N\to.10$, a cue with $26\%$ random errors has fewer than $0.8\%$
+errors after four parallel updates; at load $.12$ the same holds from $17.5\%$. Afterwards the error stays below $3\%$, a separate and
+weaker bound, under every serial order of updates, including orders chosen with full knowledge of the network. With
+probability at least $1-e^{-cN}$ over the patterns this holds simultaneously for every target pattern, with conditional failure probability at most
+$e^{-cN}$ for that target's independent flips. Four updates also suffice from $5\%$ damage at load $.136$, with later errors below $2.3\%$. For three updates the
+damage level at which the $0.8\%$ target is lost is located: at load $.12$ it lies between $16.490\%$ and $16.492\%$; below it the target is met, and above it, up to $50\%$ damage, the target is missed. The proof
+combines an exponentially accurate law for any fixed number of parallel updates, valid for binary patterns and the discontinuous
+sign, with a uniform bound on the energy over a sphere of configurations around each pattern. The finitely many numerical
+inequalities are verified in interval arithmetic. A second comparison inequality, used only in a separate extension,
+reaches load $.1365$. The results are asymptotic, allow residual errors, and do not cover adversarial cues.
+\end{abstract}
+
+\section{Introduction}
+
+A Hopfield network is a mathematical model of a memory. It has $N$ units, each in one of two states, and it stores a list of
+patterns in one weight per pair of units: for each pair of distinct units, count the patterns in which they agree, subtract the number in which they disagree, and divide by $N$. To recall, the
+network is started from a damaged copy of a stored pattern. Each unit takes a weighted vote of all the others and adopts the
+winning sign, and this is repeated. A tied vote leaves the unit unchanged. How badly can a memory be damaged and still come back?
+
+The answer depends on how full the memory is. If $M$ patterns are stored, the ratio $M/N$ is called the load. For the model introduced by Hopfield
+\cite{Hopfield}, the statistical-physics theory of Amit, Gutfreund and
+Sompolinsky \cite{AGS} gives a critical load near $.138$; see the introduction of \cite{FST} for this value. That theory concerns the existence of good states near a stored pattern. The question here is a
+different one: whether the \emph{dynamics}, started from a specific amount of damage, gets there. The model is a
+mathematical one, and nothing in this paper is a claim about real brains.
+
+Two examples show the type of result. At load $.10$, change each unit of a stored pattern independently with probability $26\%$ and
+update all units simultaneously four times. Then fewer than $0.8\%$ of the units are wrong. At load $.12$ the same is true for
+$17.5\%$ damage. From that moment on units may be updated one at a time in any order whatsoever, even an order
+designed to do harm, and the fraction of wrong units never reaches $3\%$. For large networks this holds for every stored pattern of
+a typical network and for all but an exponentially small proportion of the damaged copies.
+
+The two bounds in these examples are different and should not be merged. The figure $0.8\%$ applies at the end of the parallel
+updates. The figure $3\%$ applies at all later times, and some of the accuracy may be lost in the serial phase. Exact recall is
+not claimed; at a positive load a small fraction of residual errors is to be expected.
+
+\paragraph{How the proof works.}
+There are two parts. The first part follows a fixed number of parallel updates exactly, in the limit of large $N$. The difficulty is that the
+same matrix is used at every step, so that the state at step two already depends on the noise that it meets. The
+limiting recursion that accounts for this is known in physics \cite{BBV}. Section~\ref{sec:law} derives it by conditioning on Gaussian
+matrix products, and Section~\ref{sec:exp} upgrades it to exponential accuracy for binary patterns and the hard sign. Exponential accuracy is what
+permits a statement about all $M$ patterns at once. The second part, Section~\ref{sec:shell}, bounds the energy from below on the sphere of all
+configurations with a given error fraction $r$ around a pattern. A serial update never raises the energy. If the parallel phase ends inside the sphere with
+an energy below the minimum on the sphere, no later path can cross it.
+
+What remains is a comparison of explicit numbers. Theorem~A gives the law, Theorem~B the recall guarantee, Theorem~C the sharp deadline for three
+updates. Theorem~D is an extension to slightly higher loads by a finer comparison inequality; Theorems A, B and C do not use it.
+
+\section{Model and results}\label{sec:results}
+
+\subsection{The network}
+
+Let $\xi^1,\dots,\xi^M$ be independent and uniform on $\{\pm1\}^N$, $M\ge1$. Put
+\begin{equation}\label{eq:J}
+ J_{ii}=0,\qquad J_{ij}=\frac1N\sum_{\mu=1}^M\xi_i^\mu\xi_j^\mu\quad(i\ne j),\qquad K=M-1,\qquad a_N=K/N .
+\end{equation}
+A \emph{parallel update} replaces $s\in\{\pm1\}^N$ by the vector of signs of $Js$, all computed from the same old state; a unit with input exactly
+zero keeps its sign. A \emph{serial update} visits one site and applies the same rule there. A \emph{serial schedule} is an arbitrary
+sequence of sites, which may depend on the patterns, the cue and the past. For a target pattern $\xi^\mu$ the \emph{error fraction} of $s$ is the proportion of
+sites with $s_i\ne\xi^\mu_i$, and the \emph{score} is
+\begin{equation}\label{eq:score}
+ S_N(s)=\frac1N\,s^{T}Js+\frac1N .
+\end{equation}
+It equals $1/N$ minus twice the usual energy $-\frac12s^TJs$ per site, so a high score is a low energy. A \emph{cue at damage rate $d$} is
+obtained from the target by flipping every sign independently with probability $d$.
+
+Throughout, $\phi$ and $\Phi$ denote the standard normal density and distribution function and $Q=1-\Phi$.
+
+\subsection{The law of a fixed number of parallel updates}\label{sec:recursion}
+
+Let $a>0$ and $d\in[0,1]$. Define random signs $s_0,s_1,\dots$, centred Gaussian variables $Y_0,Y_1,\dots$ independent of
+$s_0$, and a unit lower triangular matrix $R$ as follows. The sign $s_0$ equals $-1$ with probability $d$. Once $s_0,\dots,s_t$ have been defined as
+functions of $s_0,Y_0,\dots,Y_{t-1}$, put
+\begin{equation}\label{eq:CR}
+ m_i=\E s_i,\qquad C_{ij}=\E s_is_j,\qquad R_{t,<t}=\E[s_tY_{<t}^{T}]\,(aC_{<t,<t})^{-1},\qquad R_{tt}=1,
+\end{equation}
+extend $(Y_0,\dots,Y_{t-1})$ by $Y_t$ so that $\Cov(Y_i,Y_j)=aC_{ij}$ for $i,j\le t$, and set
+\begin{equation}\label{eq:rec}
+ V_t=\sum_{j\le t}R_{tj}s_j,\qquad H_t=m_t+\sum_{j\le t}R_{tj}Y_j+a(V_t-s_t),\qquad s_{t+1}=\sgn H_t .
+\end{equation}
+The predicted error fraction and score at time $t$ are
+\begin{equation}\label{eq:pred}
+ e_t(a,d)=\frac{1-m_t}2,\qquad S_t(a,d)=m_t^2+a\bigl(\E V_t^2-1\bigr).
+\end{equation}
+For $a=0$ and $0\le d<1/2$ put $e_0=d$, $S_0=(1-2d)^2$, and $e_t=0$, $S_t=1$ for $t\ge1$.
+
+The recursion is well defined because every $C$ is positive definite. This is clear for $C_{00}=1$. If it holds up to
+time $t$, then $Y_t$ has positive conditional variance given $Y_{<t}$, by the Schur complement, and it enters $H_t$ with coefficient one. Hence
+$s_{t+1}$ takes both values with positive conditional probability given $s_0,Y_{<t}$. It is therefore not a linear combination of $s_0,\dots,s_t$, and $C$ remains
+positive definite. The same remark shows that $H_t$ has no atoms. For $a>0$ all quantities at a fixed time are continuous in $(a,d)$: couple the cue
+signs through one uniform variable and the $Y$'s through one vector of independent normals, and use dominated convergence step by step.
+
+The term $a(V_t-s_t)$ is a delayed feedback of past states through the reused matrix, and the noise $\sum_jR_{tj}Y_j$ has covariance $aRCR^T$ and not $aC$.
+These two effects are the content of the equations of Boll\'e, Busquets Blanco and Verbeiren \cite[(36)--(42)]{BBV}, whose
+retarded kernel is $R-I$ in the present notation; see Remark~\ref{rem:response}.
+
+\begin{thmA}
+Fix $T\ge1$, $\varepsilon>0$, and $(a,d)$ with either $a>0$, $d\in[0,1]$, or $a=0$, $0\le d<1/2$. There are $c,\eta>0$ and $N_0$ such that for $N\ge N_0$ and
+$\abs{(M-1)/N-a}\le\eta$ the following holds with probability at least $1-e^{-cN}$ over the patterns. For \emph{every} target
+$\xi^\mu$, all cues at damage rate $d$ outside a set of conditional probability at most $e^{-cN}$ satisfy
+\[
+ \abs{E_t-e_t(a,d)}\le\varepsilon,\qquad \abs{S_N(s^{(t)})-S_t(a,d)}\le\varepsilon\qquad(0\le t\le T),
+\]
+where $s^{(t)}$ is the state after $t$ parallel updates and $E_t$ its error fraction. For $a>0$ the frequencies of all $2^{T+1}$ joint histories
+$(\xi_i^\mu s_i^{(0)},\dots,\xi_i^\mu s_i^{(T)})$ over the sites are also within $\varepsilon$ of the law of $(s_0,\dots,s_T)$.
+\end{thmA}
+
+The constant $c$ depends on $T$, $\varepsilon$, $a$ and $d$. Nothing is claimed for $T$ growing with $N$ or for $\varepsilon\to0$.
+
+\subsection{Recall of every pattern}
+
+\begin{thmB}
+Take any row of Table~\ref{tab:short}, \ref{tab:rect} or \ref{tab:points}: a closed set $\mathcal A$ of loads, a closed set $\mathcal D$ of damage rates, a number $T$ of
+parallel updates, an endpoint bound $e_*$ and a later bound $\rho$. There are $c,\eta>0$ and $N_0$ such that for all $N\ge N_0$ and all $M\ge1$ with
+$(M-1)/N$ within $\eta$ of $\mathcal A$, with probability at least $1-e^{-cN}$ over the patterns the following holds for \emph{every} stored pattern and every
+$d\in\mathcal D$. For all cues at damage rate $d$ outside a set of conditional probability at most $e^{-cN}$,
+\begin{enumerate}[label=(\roman*),nosep]
+\item the error fraction after $T$ parallel updates is strictly below $e_*$;
+\item it stays strictly below $\rho$ at all later times under every serial schedule;
+\item under any serial schedule only finitely many sign changes occur, and if every site is visited infinitely often the network settles at a fixed point.
+\end{enumerate}
+\end{thmB}
+
+\begin{table}[H]\centering
+\caption{Selected guarantees. A range means that all values in it are covered.}\label{tab:short}
+\begin{tabular}{@{}llccc@{}}\toprule
+Load & Damage rate & Parallel updates & Endpoint error below & Later error below\\\midrule
+$a=.10$ & $d=.26$ & 4 & $0.8\%$ & $3\%$\\
+$a=.12$ & $d=.175$ & 4 & $0.8\%$ & $3\%$\\
+$0\le a\le.10$ & $0\le d\le.238$ & 3 & $0.8\%$ & $3\%$\\
+$0\le a\le.12$ & $0\le d\le.161$ & 3 & $0.8\%$ & $3\%$\\
+$0\le a\le.1356$ & $0\le d\le.055$ & 3 & $0.8\%$ & $3\%$\\
+$a=.136$ & $d=0$ & 4 & $0.8\%$ & $2.3\%$\\
+$a=.136$ & $d=.05$ & 4 & $0.8\%$ & $2.3\%$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Three parallel updates on complete rectangles. Each entry is the upper endpoint of a certified damage interval, not a claimed optimum; the guarantee holds for all loads from $0$ to the stated load
+and all damage rates from $0$ to the entry. The later error is below $3\%$ in both columns. The second column has a weaker endpoint bound.}\label{tab:rect}
+\begin{tabular}{@{}ccc@{\hspace{3em}}ccc@{}}\toprule
+Load up to & $e_*=0.8\%$ & $e_*=2.02\%$ & Load up to & $e_*=0.8\%$ & $e_*=2.02\%$\\\midrule
+.040 & 37.1\% & 37.1\% & .130 & 11.0\% & 16.0\%\\
+.050 & 36.1\% & 37.1\% & .134 & \phantom{0}8.0\% & 11.4\%\\
+.080 & 29.3\% & 31.3\% & .135 & \phantom{0}7.5\% & \phantom{0}9.0\%\\
+.100 & 23.8\% & 26.8\% & .1355 & \phantom{0}5.5\% & \phantom{0}6.5\%\\
+.120 & 16.1\% & 20.9\% & .1356 & \phantom{0}5.5\% & \phantom{0}5.5\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Longer parallel phases at single parameter pairs. The limiting error is rounded. The surplus is the amount by which the limiting score exceeds the shell bound $B_r(a)$ of
+\eqref{eq:B} at radius $r=\rho$, rounded down.}\label{tab:points}
+\begin{tabular}{@{}ccccccc@{}}\toprule
+Load & Damage & Updates & Limiting error & $e_*$ & $\rho$ & Surplus\\\midrule
+.10 & 26\% & 4 & 0.60955\% & 0.8\% & 3\% & .010148\\
+.12 & 17.5\% & 4 & 0.66520\% & 0.8\% & 3\% & .004188\\
+.12 & 22.5\% & 4 & 1.60131\% & 2\% & 3\% & .001316\\
+.13 & 17\% & 4 & 1.26862\% & 2\% & 3\% & .000721\\
+.136 & 0\% & 4 & 0.65829\% & 0.8\% & 2.3\% & .00000529\\
+.136 & 5\% & 4 & 0.76780\% & 0.8\% & 2.3\% & .0000382\\
+.08 & 31.5\% & 4 & 0.55300\% & 0.8\% & 3\% & .017057\\
+.05 & 38\% & 4 & 0.68227\% & 0.8\% & 3\% & .026330\\
+.05 & 39\% & 5 & 0.44633\% & 0.8\% & 3\% & .030573\\\bottomrule
+\end{tabular}
+\end{table}
+
+The good cues may depend on the target, and the exceptional probability is measured separately for each target and each rate. Each row of
+Table~\ref{tab:points} certifies a point and, by continuity, some relative neighbourhood of it, of unspecified size. No guarantee for the entire rectangle down to zero is implied.
+The row $d=0$ says that a network started exactly at a stored pattern at load $.136$ has fewer than $0.8\%$ errors after four parallel updates and then stays
+within $2.3\%$. The surplus in that row is small, about $5.3\cdot10^{-6}$, but it is a gap between two limiting numbers that are enclosed far more tightly.
+
+\subsection{A deadline of three updates}
+
+\begin{thmC}
+For each load $a$ in Table~\ref{tab:edge} the equation $e_3(a,d)=.008$ has exactly one solution $d_*$ in $[0,1/2]$, and it lies in the stated bracket.
+\begin{enumerate}[label=(\roman*),nosep]
+\item If $0\le d<d_*$, the conclusion of Theorem~B holds at $(a,d)$ with $T=3$, $e_*=.008$ and $\rho=.03$.
+\item If $d_*<d\le1/2$, there are $c,\eta>0$ such that for large $N$ and $\abs{(M-1)/N-a}\le\eta$, with probability at least $1-e^{-cN}$ over the patterns, for every
+stored pattern all cues at damage rate $d$ outside a set of conditional probability at most $e^{-cN}$ have \emph{more} than $0.8\%$ errors after three parallel updates.
+\end{enumerate}
+The constants can be chosen uniformly for $d$ in compact sets that avoid $d_*$.
+\end{thmC}
+
+\begin{table}[H]\centering
+\caption{Brackets for the critical damage $d_*$ of Theorem~C, in per cent.}\label{tab:edge}
+\begin{tabular}{@{}cc@{\hspace{3em}}cc@{}}\toprule
+Load & $100\,d_*$ & Load & $100\,d_*$\\\midrule
+.05 & 36.202--36.203 & .13 & 11.132--11.133\\
+.08 & 29.508--29.509 & .134 & \phantom{1}8.394--8.399\phantom{1}\\
+.10 & 23.991--23.992 & .135 & \phantom{1}7.633--7.634\phantom{1}\\
+.12 & 16.490--16.492 & &\\\bottomrule
+\end{tabular}
+\end{table}
+
+This is a transition for a fixed accuracy and a fixed deadline. Missing the deadline does not exclude recovery later: at load
+$.12$ and damage $17.5\%$, which is above $d_*$, a fourth update brings the error below $0.8\%$ by Theorem~B. Nor does Theorem~C exclude that a cue above $d_*$ is subsequently
+confined. At $d=d_*$ the limiting error equals the target and no finite-size verdict follows. Figure~\ref{fig:map} collects the results.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=13.2cm,height=7.6cm,xmin=0,xmax=.142,ymin=0,ymax=42,xlabel={load $a$},ylabel={damage (per cent)},
+ xtick={0,.02,.04,.06,.08,.10,.12,.14},xticklabels={0,.02,.04,.06,.08,.10,.12,.14},scaled x ticks=false,
+ legend style={at={(0.03,0.05)},anchor=south west,font=\small,draw=none,fill=white,fill opacity=.85,text opacity=1},legend cell align=left,
+ axis on top,tick align=outside,tick pos=left]
+\addplot[draw=black!65,fill=black!14,area legend] coordinates {(0,0)(0,37.1)(.04,37.1)(.04,36.1)(.05,36.1)(.05,29.3)(.08,29.3)(.08,23.8)(.10,23.8)(.10,16.1)(.12,16.1)(.12,11)(.13,11)(.13,8)(.134,8)(.134,7.5)(.135,7.5)(.135,5.5)(.1356,5.5)(.1356,0)} \closedcycle;
+\addlegendentry{three updates, all pairs (Table \ref*{tab:rect}, $e_*=0.8\%$)}
+\addplot[only marks,mark=*,mark size=1.9pt] coordinates {(.05,36.2)(.08,29.51)(.10,23.99)(.12,16.49)(.13,11.13)(.134,8.396)(.135,7.634)};
+\addlegendentry{critical damage for three updates (Theorem C)}
+\addplot[only marks,mark=triangle,mark size=3pt,thick] coordinates {(.05,38)(.08,31.5)(.10,26)(.12,17.5)(.136,0)(.136,5)};
+\addlegendentry{four updates, $e_*=0.8\%$}
+\addplot[only marks,mark=square,mark size=2.4pt,thick] coordinates {(.05,39)};
+\addlegendentry{five updates, $e_*=0.8\%$}
+\end{axis}
+\end{tikzpicture}
+\caption{The guarantees with endpoint error below $0.8\%$ in Theorems~B and~C. The shaded set is covered completely; triangles and the square are single pairs. The dots locate equality in the limiting error, with no finite-size verdict there; their values are in Table~\ref{tab:edge}. The steps in the shaded
+set reflect the choice of rectangles and not a change of behaviour.}\label{fig:map}
+\end{figure}
+
+\needspace{13\baselineskip}
+\subsection{Slightly higher loads}
+
+\begin{thmD}
+The conclusion of Theorem~B also holds with $T=3$, $e_*=.008$, $\rho=.024$ on each closed rectangle
+\begin{center}
+\begin{tabular}{@{}ll@{\hspace{3em}}ll@{}}\toprule
+Loads & Damage rates & Loads & Damage rates\\\midrule
+$[.13560,.13585]$ & $[0,.055]$ & $[.13597,.13599]$ & $[.015,.045]$\\
+$[.13585,.13595]$ & $[0,.050]$ & $[.13599,.13600]$ & $[.020,.040]$\\
+$[.13595,.13597]$ & $[.010,.045]$ & & \\\bottomrule
+\end{tabular}
+\end{center}
+and with $T=5$, $e_*=.008$, $\rho=.023$ at the single pair $a=.1365$, $d=.035$.
+\end{thmD}
+
+The lower limits on the damage in three of the rectangles are genuine restrictions of what is verified. Theorem~D is proved in Section~\ref{sec:second} by a sharper bound on the
+sphere of radius $r$. The gain in load is small, and the section can be skipped without loss for the other theorems.
+
+\section{Relation to earlier work}\label{sec:prior}
+
+\paragraph{Recall theorems.} McEliece, Posner, Rodemich and Venkatesh \cite{MPRV} proved attraction to the exact pattern at loads of order $1/\log N$, and L\"owe and Vermet
+\cite{LV} treat all cues in a ball at such loads, also on random graphs. Koml\'os and Paturi \cite{KP88} proved error correction at linear load for all cues within a small constant fraction of $N$, for sufficiently small unspecified load;
+see also \cite{KP93}. Their argument already has the two-part shape used here: first the errors are corrected to a small fraction, then an energy barrier traps the state. In one respect their theorem is stronger, because it covers
+adversarial cues.
+Burshtein \cite{Bur98} treats random errors. For every damage rate $\rho<1/2$ and every sufficiently small linear load $\alpha$, depending on $\rho$, the paper shows for all stored patterns, with probability tending to one, that
+one parallel update from a cue with randomly placed errors leaves an error rate of at most about $\exp(-(1-2\rho)^2/(2\alpha))$, up to an arbitrarily small loss in the exponent, and that a bounded number of updates reduces it to about $\exp(-1/(2\alpha))$ in the same sense, where it stays.
+Recall from a large random damage at small linear load is therefore not new. Nor is a numerical load: the proof gives an explicit criterion for the first update, evaluated there at one point, load $.02$ and damage $9\%$, where fewer than a
+fraction $8\cdot10^{-6}$ of the units are wrong after one update. That residual error is far smaller than the ones certified here. No numerical load is worked out there for the later updates.
+Burshtein's earlier paper \cite{Bur94} concerns loads of order $1/\log N$.
+
+\paragraph{Energy barriers.} Newman \cite{Newman} proved that at small linear load the energy on a sphere around each pattern exceeds the energy at the pattern by an amount of order $N$; Loukianova \cite{Lou}, Talagrand
+\cite{Tal} and Feng, Shcherbina and Tirozzi \cite{FST} enlarged the range of loads for this or related statements. Stojnic \cite{Sto} computed the first two levels of a hierarchy of Gaussian comparison
+functionals; his values for a barrier relative to the pattern are $.12949$ and $.12979$. A barrier alone traps cues that start close enough to the pattern. It does not show that a badly damaged
+cue gets close.
+
+\paragraph{Parallel dynamics.} Gardner, Derrida and Mottishaw \cite{GDM} computed the first parallel steps, Amari and Maginu \cite{AM} proposed a Gaussian-noise recursion, and Patrick and Zagrebnov
+\cite{PZ} studied the overlaps in this model. The full recursion \eqref{eq:CR}--\eqref{eq:rec} is due to Boll\'e, Busquets Blanco and Verbeiren \cite{BBV}, who derived it with the generating functional method. The proof
+in Section~\ref{sec:law} uses the conditioning technique of Bolthausen \cite{Bol} and Bayati and Montanari \cite{BM}. A qualitative form of the law, for one pattern and without a rate, is close to a consequence of general theorems.
+The variable-dimension master theorem of Yang \cite[Theorem F.8]{Yang} covers Gaussian matrices, their transposes and polynomially bounded nonlinearities, the sign included. Golikov and Yang \cite[Theorem 3.7]{GY} cover non-Gaussian entries, signs included, for
+smooth nonlinearities. Wang, Zhong and Fan \cite{WZF} prove universality of message passing for rectangular matrices with Lipschitz updates by an expansion over tensor networks; the transfer step in Lemma~\ref{lem:transfer} is an argument of that type. Rush and Venkataramanan
+\cite{RV} obtain exponential probability bounds for Gaussian matrices and Lipschitz updates. Ranasinghe, Takahashi and de Abreu \cite{RTA} treat jump discontinuities for Gaussian matrices by comparison with ramps. What is
+needed here, and was not found in one statement, is the combination of binary matrices, the hard sign and an exponentially small failure probability. For a different model, the Sherrington--Kirkpatrick spin glass, Dandi, Gamarnik, Pernice and Zdeborov\'a \cite{DGPZ} characterize
+sequential dynamics rigorously over a linear number of updates.
+
+\paragraph{The second comparison.} The two-level functional in Section~\ref{sec:second} is related to \cite[(71)]{Sto}. Its use as an upper bound relies on the synchronization theorem of Panchenko \cite{Pan} in the finite form of
+Mourrat \cite{Mou}. Recent work of Bosch \cite{Bosch} combines a nested Gibbs measure and synchronization for Gaussian min--max problems, and Camilli, Contucci and Mingione \cite{CCM1,CCM2} treat the free energy of the
+Hopfield model with Gaussian patterns and interpolation without convexity.
+
+\paragraph{What is new.} To our knowledge, the new element is quantitative recall at explicit loads up to $.1365$, over several updates and with later confinement: with exponentially high probability, for every stored binary pattern at once, all but an exponentially small fraction of cues with a stated random damage reach a small error in a few
+parallel updates and remain near the pattern under every later serial order, for example from $26\%$ damage at load $.10$ and $17.5\%$ at load $.12$.
+The matching failure statement in Theorem~C makes the result sharp in the damage at the seven loads of Table~\ref{tab:edge}, for three updates and the $0.8\%$ criterion. No claim is made to the discovery of the recursion, to the first theorem or the first numerical load for recall at linear load, or to the first proof that stored patterns
+have a basin of attraction.
+
+\paragraph{Sources seen only in part.} The following were available only as abstracts or through citations in other papers: \cite{Bur94}, \cite{KP93}, \cite{Newman}, \cite{Lou}, \cite{Tal}, \cite{GDM}, \cite{AM}, \cite{PZ}, \cite{CCM1}, \cite{CCM2}, \cite{Hopfield}, \cite{AGS}.
+Of \cite{MPRV}, \cite{FST}, \cite{Sto}, \cite{Yang}, \cite{GY}, \cite{WZF}, \cite{RV}, \cite{RTA}, \cite{DGPZ}, \cite{Mou}, \cite{Bosch}, \cite{Bol}, \cite{BM}, \cite{Pan} and \cite{Arb} only the parts cited or needed for comparison were read, the last four in their arXiv versions. The paper \cite{Vit} is cited for a standard inequality and was not consulted.
+
+\section{Notation and tail bounds}\label{sec:tools}
+
+\subsection{Gauge}\label{sec:gauge}
+Fix a target $\xi^\mu$ and multiply every site by its target sign. The target becomes the all-ones vector $\one$, and conditionally on the target the other $K$ patterns become the columns of a matrix $X\in\{\pm1\}^{N\times K}$ with
+independent uniform entries. Put $A=X/\sqrt N$. In this gauge $NJ+(K+1)I=\one\one^T+XX^T$, since the diagonal of the right side is $K+1$. With $m_N(s)=N^{-1}\sum_is_i$, the input to the sites and the score are, for $s\in\{\pm1\}^N$,
+\begin{equation}\label{eq:HN}
+ H_N(s)=m_N(s)\one+AA^Ts-\Bigl(a_N+\frac1N\Bigr)s,\qquad
+ S_N(s)=m_N(s)^2+\frac1N\nrm{A^Ts}^2-a_N .
+\end{equation}
+We use these formulas for arbitrary $s\in\R^N$. The error fraction is $(1-m_N(s))/2$. Write $\abs{x}_N=N^{-1/2}\nrm x$ for $x\in\R^N$. On $\{\nrm A\le L\}$,
+\begin{equation}\label{eq:Lip}
+ \abs{H_N(s)-H_N(s')}_N\le L'\abs{s-s'}_N,\qquad L'=1+L^2+a_N+\tfrac1N .
+\end{equation}
+
+\subsection{Two tail bounds}
+\begin{lemma}\label{lem:tails}
+\textup{(i)} Let $X$ be $N\times K$ with independent uniform signs or independent standard normal entries, and $K\le\kappa N$. There is $L=L(\kappa)$ with $\P(\nrm X>L\sqrt N)\le e^{-N}$. For $\kappa=1$ and large $N$ one may take $L=10$, and then $\E\nrm X\le11\sqrt N$.
+
+\textup{(ii)} For every $\varepsilon>0$ there is $c>0$ such that for all $n\le N$ and independent $g_1,\dots,g_n$ with $\E g_j=0$, $\E g_j^2=1$, $\E e^{sg_j}\le e^{s^2/2}$ $(s\in\R)$, one has
+$\P(\abs{\sum_{j\le n}(g_j^2-1)}>\varepsilon N)\le2e^{-cN}$.
+\end{lemma}
+\begin{proof}
+(i) For fixed unit vectors, $\P(\abs{x^TXy}>s)\le2e^{-s^2/2}$. Euclidean $1/4$-nets of the two spheres have at most $9^N$ and $9^K$ points, and the maximum over the nets is at least half the norm. So $\P(\nrm X>L\sqrt N)\le2\cdot9^{N+K}e^{-L^2N/8}$. For $\kappa=1$, $L=10$ the exponent is
+$2\log9-12.5<-8$. Integrating the tail gives the mean.
+
+(ii) With $G$ standard normal and independent, $\E e^{\theta g^2}=\E\,\E_Ge^{\sqrt{2\theta}Gg}\le\E e^{\theta G^2}=(1-2\theta)^{-1/2}$ for $0<\theta<1/2$. Hence the centred squares satisfy $\log\E e^{\theta(g_j^2-1)}\le C\theta^2$ for $\abs\theta\le1/8$, and exponential Markov with a small $\theta$ depending on $\varepsilon$ gives the claim.
+\end{proof}
+
+\subsection{Entropy on the cube}
+For $W>0$ write $\Ent(W)=\E W\log W-\E W\log\E W$. For a function $F$ of independent uniform signs let $F^{(j)}$ be its value after flipping the $j$-th sign.
+\begin{lemma}\label{lem:ent}
+For $\lambda\in\R$,
+\[
+ \Ent(e^{\lambda F})\le\frac{\lambda^2}2\,\E\Bigl[e^{\lambda F}\sum_j(F-F^{(j)})^2\Bigr],\qquad
+ \Ent(e^{\lambda F})\le\frac{\lambda^2}2\,\E\Bigl[e^{\lambda F}\sum_j(F-F^{(j)})_+^2\Bigr]\quad(\lambda>0).
+\]
+Consequently, if $\Ent(e^{\lambda F})\le(\Gamma/N)\lambda^2\E e^{\lambda F}$ for $0<\lambda\le\lambda_1$, then $\log\E e^{\lambda(F-\E F)}\le\Gamma\lambda^2/N$ on this range.
+\end{lemma}
+\begin{proof}
+Entropy on a product space is at most the sum of the expected one-coordinate entropies. On a two-point uniform space let $\lambda F$ take the values $p\ge q$. Jensen's inequality $\log\E W\ge\E\log W$ gives
+\[
+ \Ent(e^{\lambda F})\le\Cov(\lambda F,e^{\lambda F})=\tfrac14(p-q)(e^p-e^q)\le\tfrac14(p-q)^2e^p .
+\]
+The probability of the point with value $p$ is $1/2$. So the last expression is $\frac12\E[(\lambda F-\lambda F^{(j)})_+^2e^{\lambda F}]$. For $\lambda>0$ this is the second bound, and it implies the first for either sign of $\lambda$. For the last claim, the derivative of $\lambda\mapsto\lambda^{-1}\log\E e^{\lambda F}$ is $\Ent(e^{\lambda F})/(\lambda^2\E e^{\lambda F})\le\Gamma/N$, and the function
+tends to $\E F$ as $\lambda\to0$.
+\end{proof}
+
+\section{The law in probability}\label{sec:law}
+
+In this section $a>0$, $K/N\to a$ along some sequence of $N$ tending to infinity, and the gauged cue $s^{(0)}\in\{\pm1\}^N$ is deterministic with a fraction of negative signs tending to $d\in[0,1]$. The horizon $T$ is fixed. The scheme is to compute first with polynomials in place of the sign and Gaussian entries in place of binary ones,
+then to pass to binary entries, and then to return to the sign.
+
+\subsection{A polynomial recursion}
+Let $f_0(s_0)=s_0$, and let $f_t(s_0,y_0,\dots,y_{t-1})$ be polynomials, $1\le t\le T$. Define $C,m$ as in \eqref{eq:CR} with $s_t=f_t(s_0,Y_{<t})$, and let $R=I+D$ with $D$ strictly lower triangular, $D_{t,<t}=\E[f_tY_{<t}^T](aC_{<t,<t})^{-1}$. Suppose that $C$ is positive definite through time $T$. With these fixed numbers run, in the matrix model,
+\begin{equation}\label{eq:poly}
+ u_t=f_t(u_0,y_{<t}),\qquad b_t=A^Tu_t-\sum_{j<t}D_{tj}b_j,\qquad y_t=Ab_t-a_Nu_t,\qquad u_0=s^{(0)},
+\end{equation}
+where $f_t$ acts at each site. Thus $A^Tu_t=\sum_{j\le t}R_{tj}b_j$ and $Ab_t=y_t+a_Nu_t$.
+
+\begin{lemma}\label{lem:gauss}
+Let $A$ have independent $N(0,1/N)$ entries. For every polynomial, the average over the sites of its value at $(u_0,y_0,\dots,y_T)$ converges in probability to its expectation at $(s_0,Y_0,\dots,Y_T)$, where $Y\sim N(0,aC)$ is independent of $s_0$. Averages over the $K$ columns of polynomials in $(b_0,\dots,b_T)$ converge to the expectations under $N(0,C)$.
+\end{lemma}
+\begin{proof}
+Induct on $t$. Let $U,B,Y_*$ be the matrices with columns $u_j,b_j,y_j$, $j<t$, let $C_-,D_-,R_-$ be the blocks with indices below $t$, and suppose the claims hold for these columns. (For $t=0$ the blocks are empty and $b_0=A^Tu_0$ has independent standard normal entries.) The history reveals $A$ only through
+\[
+ A^TU=BR_-^T,\qquad AB=Y_*+a_NU .
+\]
+\emph{Conditional law.} Split $A$ by the projections onto the column spaces of $U$ and $B$ and their complements. The products fix three of the four blocks. The fourth, $\Pi_{U^\perp}A\Pi_{B^\perp}$, is conditionally a fresh Gaussian matrix projected on both sides. This follows inductively: each query vector is a function of the history before its product is taken; its component in the free block reveals one Gaussian projection, and the orthogonal remainder stays independent. The limiting Gram matrices $C_-$ of $U$ (divided by $N$) and of $B$ (divided by $K$) are invertible, so the probability of
+full rank tends to one.
+
+\emph{Column message.} Write $u_t=U\lambda+w$ with $w\perp U$. Then $\lambda\to\lambda_*=C_-^{-1}C_{<t,t}$ and $\nrm w^2/N\to v=C_{tt}-C_{t,<t}\lambda_*>0$. Since $\Pi_BA^Tw=B(B^TB)^{-1}(AB)^Tw$ and $U^Tw=0$,
+\[
+ A^Tu_t=BR_-^T\lambda+B(B^TB)^{-1}Y_*^Tw+\frac{\nrm w}{\sqrt N}\,\Pi_{B^\perp}g,
+\]
+with $g$ a standard normal vector in $\R^K$ independent of the history. Next, $B^TB/N\to aC_-$. The definition of $D$ gives $\E[Y_{<t}f_t]=aC_-D_{t,<t}^T$. It also gives $\E[Y_jf_i]=a\sum_{l<i}C_{jl}D_{il}$ for all $i,j<t$: for $j<i$ this is the definition, and for $j\ge i$ regress $Y_j$ on $Y_{<i}$ and note that the residual is independent of $(s_0,Y_{<i})$. Hence
+\[
+ Y_*^Tw/N\to\E[Y_{<t}(f_t-f_{<t}^T\lambda_*)]=aC_-\bigl(D_{t,<t}^T-D_-^T\lambda_*\bigr).
+\]
+After subtraction of $\sum_{j<t}D_{tj}b_j$ the coefficient vector of $B$ in $b_t$ tends to
+$R_-^T\lambda_*+D_{t,<t}^T-D_-^T\lambda_*-D_{t,<t}^T=\lambda_*$. So $b_t$ is $B(\lambda_*+o(1))$ plus an independent normal innovation of variance tending to $v$, up to the projection. This is Gaussian regression for the covariance $C$.
+
+\emph{Row message.} Write $b_t=B\gamma+z$ with $z\perp B$. By the column statement $\gamma\to\lambda_*$ and $\nrm z^2/K\to v$, so $\nrm z^2/N\to av$. We have $U^TAz=R_-B^Tz=0$. The component of $A^Tu_t$ orthogonal to $B$ is $z$, whence $w^TAz=(A^Tu_t)^Tz=\nrm z^2$. The part of $A$ not yet revealed after the query $A^Tu_t$ is the block between $[U,w]^\perp$ and $B^\perp$. Therefore
+\[
+ Az=w\frac{\nrm z^2}{\nrm w^2}+\frac{\nrm z}{\sqrt N}\,\Pi_{[U,w]^\perp}g'
+\]
+with a fresh standard normal $g'\in\R^N$, and
+\[
+ y_t=Ab_t-a_Nu_t=Y_*\gamma+a_NU(\gamma-\lambda)+w\Bigl(\frac{\nrm z^2}{\nrm w^2}-a_N\Bigr)+\frac{\nrm z}{\sqrt N}\Pi_{[U,w]^\perp}g' .
+\]
+The second and third coefficients tend to zero, because $\nrm z^2/\nrm w^2\to a$. What remains is the regression of $Y_t$ on $Y_{<t}$ with innovation variance $av$, independent of $u_0$.
+
+\emph{Moments.} For arrays whose empirical moments of all orders are bounded in probability, adding a fresh column of independent normals gives the product moments by the conditional Chebyshev inequality. Projecting a fresh vector off finitely many columns with invertible limiting Gram matrix changes it by a combination of these columns with coefficients tending to zero in probability, which is negligible in every empirical power. Polynomial evaluation and convergent coefficients preserve
+convergence of moments. This closes the induction.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+Lemma~\ref{lem:gauss} remains true for $A=X/\sqrt N$ with $X$ uniform on $\{\pm1\}^{N\times K}$.
+\end{lemma}
+\begin{proof}
+Expanding \eqref{eq:poly}, any of the averages in question is a finite linear combination, with bounded coefficients, of normalized tree sums. A tree sum is attached to a finite rooted tree whose vertices are alternately of site and of column type. Each site vertex carries a site label and each column vertex a column label, each edge contributes the entry of $A$ at its two labels, site vertices may carry a power of $u_0$, the labels are summed, and the root is averaged ($1/N$ or $1/K$).
+
+Consider the expectation of a product of $k$ tree sums. Group the labellings by which labels coincide, separately for sites and columns. Let the quotient graph have $v$ vertices, $l$ distinct edges and $b$ connected components, and let $e$ be the total number of edges with multiplicity. The entries are symmetric with variance $1/N$ and bounded normalized moments. So a nonzero contribution requires every distinct edge to have even multiplicity, and its size is at most a constant times
+\[
+ N^{v-k-e/2},\qquad v\le l+b,\quad b\le k,\quad 2l\le e .
+\]
+The exponent is an integer at most $(b-k)+(l-e/2)\le0$. It vanishes only if every distinct edge occurs exactly twice, and then the expectation depends only on the variance. Hence the expectations under signs and under normals differ by $O(1/N)$, and all moments of tree sums are bounded under both laws. By Lemma~\ref{lem:gauss} and uniform integrability the Gaussian expectations converge to the stated limits, so the expectations under signs do too.
+
+For the variance under signs, let two trees be labelled. If they share no matrix entry the covariance vanishes. If they do, the quotient graph of the union is connected, $b=1$ while $k=2$, and both terms of the covariance are $O(1/N)$. So the variances tend to zero.
+\end{proof}
+
+The law of $(s_0,Y)$ is determined by its moments, so the empirical laws in the two lemmas also converge weakly in probability, together with all moments.
+
+\subsection{Return to the hard sign}
+Now let $C^*,m^*,R^*,s_t^*,H^*_t$ denote the quantities of Section~\ref{sec:recursion}. With the coefficients held fixed, \eqref{eq:rec} expresses $s_t^*=f_t^*(s_0,Y_{<t})$, where on each of the two values of $s_0$ the function $f_t^*$ is a sign that is locally constant off finitely many affine hyperplanes.
+
+\begin{lemma}\label{lem:approx}
+For every $\delta>0$ there are polynomials $f_1,\dots,f_T$ whose recursion \eqref{eq:poly} has positive definite $C$, with $\abs{C-C^*}+\abs{R-R^*}<\delta$ and $\E\abs{f_t(s_0,Y_{<t})-f_t^*(s_0,Y_{<t})}^2<\delta$ for all $t$, where $Y\sim N(0,aC)$.
+\end{lemma}
+\begin{proof}
+Polynomials are dense in $L^2$ of a nondegenerate Gaussian law, on each value of $s_0$. For fixed $f_t$ the error $\E\abs{f_t-f_t^*}^2$ is a continuous function of the covariance of $Y_{<t}$ near $aC^*$. If $\delta_i$ is the root mean square error of $f_i$ under a common law, then $\abs{\E f_if_j-\E f_i^*f_j^*}\le\delta_i(1+\delta_j)+\delta_j$, and $\E f_i^*f_j^*$ is continuous in the covariance of the earlier $Y$'s.
+Choose $f_T$ first, with small error at $aC^*$. This determines a neighbourhood of $C^*_{<T,<T}$ in which the error stays small. Choose $f_{T-1}$ next, with an error small enough for the entries of $C$ in row $T-1$ to be within the required tolerance when the earlier block is in a suitable smaller neighbourhood, and continue down to $f_1$. All tolerances imposed on earlier indices are known when those polynomials are chosen. Going forward from $C_{00}=1$, every block lies in its neighbourhood. The rows of $D$ are continuous functions of the same data by the Cauchy--Schwarz inequality.
+\end{proof}
+
+For any polynomial recursion, \eqref{eq:HN}, $A^Tu_t=\sum_jR_{tj}b_j$ and $Ab_j=y_j+a_Nu_j$ give the exact identity
+\begin{equation}\label{eq:field}
+ H_N(u_t)=m_N(u_t)\one+\sum_{j\le t}R_{tj}y_j+a_N\sum_{j<t}D_{tj}u_j-\frac{u_t}N .
+\end{equation}
+
+\begin{proposition}\label{prop:prob}
+For binary patterns and the hard parallel dynamics $s^{(t)}$ started at $s^{(0)}$, the joint empirical law over the sites of $(s^{(0)},\dots,s^{(T)},H_N(s^{(0)}),\dots,H_N(s^{(T)}))$ converges weakly in probability to the law of $(s_0^*,\dots,s_T^*,H_0^*,\dots,H_T^*)$. For $t\le T$, $S_N(s^{(t)})\to S_t(a,d)$ in probability, and the empirical law over the columns of the entries of $A^Ts^{(t)}$ converges, with second moments, to a centred
+normal law of variance $\E(V_t^*)^2$. In particular, for every $\varepsilon>0$ there is $B$ with
+\[
+ \lim_{N\to\infty}\P\Bigl(\frac1N\sum_j(A^Ts^{(t)})_j^2\,1_{\{\abs{(A^Ts^{(t)})_j}>B\}}>\varepsilon\Bigr)=0 .
+\]
+\end{proposition}
+\begin{proof}
+Take polynomials as in Lemma~\ref{lem:approx} with parameter $\delta$. By Lemma~\ref{lem:transfer} and \eqref{eq:field} the joint site law of $(u_t)_t$ and $(H_N(u_t))_t$ converges with second moments to a law which, as $\delta\to0$, tends to that of $(s_t^*)_t,(H_t^*)_t$; couple the two Gaussian vectors $Y$ through one vector of independent normals and use that the discontinuities of $f_t^*$ have probability zero. In particular
+$\E\abs{\sgn H_t-f_{t+1}}^2\to0$ under the polynomial law as $\delta\to0$.
+
+Work on $\{\nrm A\le L\}$ with $L$ from Lemma~\ref{lem:tails}. Let $\Delta_t=\abs{s^{(t)}-u_t}_N$, so $\Delta_0=0$. If $s^{(t+1)}$ and $\sgn H_N(u_t)$ differ at a site, ties included, then either $\abs{H_N(u_t)}\le\eta$ there or the fields $H_N(s^{(t)})$ and $H_N(u_t)$ differ there by more than $\eta$. By \eqref{eq:Lip} the fraction of such sites is at most
+\[
+ \frac1N\#\{i:\abs{H_N(u_t)_i}\le\eta\}+\frac{L'^2\Delta_t^2}{\eta^2}.
+\]
+Suppose that $\Delta_t$ is small in the iterated limit $N\to\infty$, then $\delta\to0$, in the sense that for each $\theta>0$ the upper limit in $N$ of $\P(\Delta_t>\theta)$ tends to zero with $\delta$. The displayed bound is then at most $\P(\abs{H_t^*}\le\eta)+o(1)$, and the first term vanishes as $\eta\to0$ since $H_t^*$ has no atom. Together with the closeness of $\sgn H_N(u_t)$ and $u_{t+1}$ this gives the same statement for $\Delta_{t+1}$.
+
+Consequently the site laws of the true dynamics have the stated limits. For the columns, $K^{-1}\nrm{A^T(s^{(t)}-u_t)}^2\le L^2(N/K)\Delta_t^2$, and $A^Tu_t=\sum_jR_{tj}b_j$ has limiting variance $(RCR^T)_{tt}$. This gives the column statement, and $S_N(s^{(t)})\to m_t^{*2}+a\E(V_t^*)^2-a$. Weak convergence together with convergence of second moments makes the squared tails uniformly small.
+\end{proof}
+
+\begin{remark}\label{rem:response}
+Let $G_{tj}$, $j<t$, be the derivative of $\E s_t$ when the noise coordinate $Z_j=\sum_lR_{jl}Y_l$ is shifted before the whole recursion is run with fixed coefficients. Differentiating the Gaussian density, $G_{t,<t}=\E[s_tZ_{<t}^T]\Cov(Z_{<t})^{-1}=R_{t,<t}R_{<t,<t}^{-1}$. So $GR=R-I$, that is, $R=(I-G)^{-1}$. In this form the recursion is evaluated in the appendices.
+\end{remark}
+
+\section{Exponential accuracy}\label{sec:exp}
+
+The setting is that of Section~\ref{sec:law}. We prove exponential bounds for the history frequencies, error fractions and scores of Proposition~\ref{prop:exp}. The idea is to smooth the sign, and to clip the large entries of the column products before they are multiplied back, so that all quantities of interest have small derivatives in every single matrix entry. The two regularizations are then removed deterministically on an event of high probability.
+
+\subsection{A regularized dynamics}
+Fix numbers $\eta_t\in(0,1)$ and $B_t\ge1$ for $0\le t<T$. Let $\rho_t:\R\to[-1,1]$ be smooth with $\rho_t(x)=\sgn x$ for $\abs x\ge\eta_t$. Let $\tau_t:\R\to\R$ be smooth and odd with $\tau_t(x)=x$ for $\abs x\le B_t$, $\tau_t'=0$ for $\abs x\ge B_t+1$, and $0\le\tau_t'\le1$. Then $\abs{\tau_t(x)}\le\min(\abs x,B_t+1)$, and $x\mapsto x-\tau_t(x)$ has Lipschitz constant one. Put $\bar u_0=s^{(0)}$ and, for $0\le t<T$,
+\begin{equation}\label{eq:reg}
+ v_t=A^T\bar u_t,\qquad h_t=m_N(\bar u_t)\one+A\tau_t(v_t)-\Bigl(a_N+\frac1N\Bigr)\bar u_t,\qquad\bar u_{t+1}=\rho_t(h_t).
+\end{equation}
+Put also $v_T=A^T\bar u_T$. We consider the following functions $F$ of $X=\sqrt NA$: the averages over the sites of $\psi(\bar u_{0,i},\dots,\bar u_{T,i},h_{0,i},\dots,h_{T-1,i})$, where $\psi$ and its first and second derivatives are bounded; the scores $S_N(\bar u_t)=m_N(\bar u_t)^2+N^{-1}\nrm{v_t}^2-a_N$ for $t\le T$; and $N^{-1}\nrm{v_t-\tau_t(v_t)}^2$ for $t<T$.
+
+\begin{lemma}\label{lem:deriv}
+Fix $L$. On $\{\nrm A\le L+2\}$ there is a constant $C$, independent of $N$, with
+\[
+ \abs F\le C,\qquad \nrm{\nabla_XF}\le CN^{-1/2},\qquad\max_{i,j}\Bigl|\frac{\partial^2F}{\partial X_{ij}^2}\Bigr|\le CN^{-3/2}.
+\]
+\end{lemma}
+\begin{proof}
+All vectors $\bar u_t,v_t,\tau_t(v_t),h_t$ have norm $O(\sqrt N)$, and the vectors multiplied by $A$ or $A^T$, namely $\tau_t(v_t)$ and $\bar u_t$, have bounded entries. Differentiate in a direction $E$ of unit Frobenius norm, so that $A'=E/\sqrt N$. Then
+\[
+ \begin{gathered}
+ v_t'=A'^T\bar u_t+A^T\bar u_t',\qquad\bar u_{t+1}'=\rho_t'(h_t)\odot h_t',\\
+ h_t'=m_N(\bar u_t')\one+A'\tau_t(v_t)+A(\tau_t'(v_t)\odot v_t')-(a_N+\tfrac1N)\bar u_t'.
+ \end{gathered}
+\]
+Here $\nrm{A'^T\bar u_t}\le\nrm{\bar u_t}/\sqrt N=O(1)$, and similarly for $A'\tau_t(v_t)$. By induction all first variations have norm $O(1)$. If $E$ is a single matrix unit, then $A'$ picks one bounded coordinate and the first variations have norm $O(N^{-1/2})$. In the second variation in such a direction, the new terms are $2A'^T\bar u_t'$ and $2A'(\tau_t'\odot v_t')$, of norm $O(N^{-1/2}\cdot N^{-1/2})$, and terms such as $\tau_t''(v_t)\odot v_t'\odot v_t'$, bounded through $\nrm{x\odot x}\le\nrm x^2=O(1/N)$. So second variations in a single entry have norm $O(1/N)$.
+
+As functions of the vectors, the observables have gradient of norm $O(N^{-1/2})$ and Hessian of norm $O(1/N)$. In particular the term $m_N(\bar u)^2$ of the score has gradient $2m_N(\bar u)\one/N$ and Hessian $2\one\one^T/N^2$. For $N^{-1}\nrm{v-\tau(v)}^2$ note that $(x-\tau(x))^2$ has at most linearly growing derivative and bounded second derivative, since $\tau''$ vanishes for $\abs x>B+1$. The chain rule gives $O(N^{-1/2})\cdot O(1)$ for the gradient in $X$, and $O(N^{-1})O(N^{-1})+O(N^{-1/2})O(N^{-1})$ for the second derivative in one entry.
+\end{proof}
+
+\begin{lemma}\label{lem:conc}
+Let $F$ be one of the functions above. If $F<\beta$ with probability tending to one, then for each $\beta'>\beta$ there is $c>0$ with $\P(F\ge\beta')\le e^{-cN}$ for large $N$. The same holds with the inequalities reversed.
+\end{lemma}
+\begin{proof}
+Let $L$ be as in Lemma~\ref{lem:tails}, let $B\ge1$ bound $\abs F$ on $\{\nrm A\le L+2\}$, and let $\tilde F$ be $F$ truncated to $[-B,B]$. Flipping one entry of $X$ changes $A$ by $2/\sqrt N$ in norm. So if $\nrm A\le L$, the segments to all neighbours lie in the larger ball, and Taylor's formula with Lemma~\ref{lem:deriv} gives
+\[
+ \sum_{ij}(\tilde F-\tilde F^{(ij)})^2\le8\nrm{\nabla F}^2+C\,NK\,N^{-3}\le\frac{C_1}N .
+\]
+For other $X$ this sum is at most $4B^2NK$, and $\P(\nrm A>L)\le e^{-c_0N}$ with $c_0=1$. Since $\E[1_{\{\nrm A>L\}}e^{\lambda\tilde F}]\le e^{2B\abs\lambda-c_0N}\,\E e^{\lambda\tilde F}$, Lemma~\ref{lem:ent} yields
+\[
+ \Ent(e^{\lambda\tilde F})\le C_2\lambda^2\bigl(N^{-1}+N^2e^{2B\abs\lambda-c_0N}\bigr)\E e^{\lambda\tilde F}\le\frac{C_3\lambda^2}N\E e^{\lambda\tilde F}\qquad(\abs\lambda\le c_1N),
+\]
+if $2Bc_1<c_0$. By Lemma~\ref{lem:ent} applied to $\pm\tilde F$, $\log\E e^{\lambda(\tilde F-\E\tilde F)}\le C_3\lambda^2/N$ on this range. Taking $\abs\lambda$ equal to a small multiple of $N$ shows that $\P(\abs{\tilde F-\E\tilde F}\ge\theta)\le2e^{-c(\theta)N}$ for each fixed $\theta>0$. Finally, if $F<\beta$ with probability tending to one, then $\E\tilde F<\beta+(\beta'-\beta)/2$ for large $N$, and $\tilde F=F$ on $\{\nrm A\le L\}$.
+\end{proof}
+
+\subsection{Removing the regularization}
+\begin{proposition}\label{prop:exp}
+Let $a>0$, $K/N\to a$, and let the cue be deterministic with a fraction of errors tending to $d\in[0,1]$. For every $\varepsilon>0$ there is $c>0$ such that for large $N$, with probability at least $1-e^{-cN}$, all history frequencies, error fractions and scores at times $0,\dots,T$ are within $\varepsilon$ of the values given by \eqref{eq:CR}--\eqref{eq:pred}.
+\end{proposition}
+\begin{proof}
+Let $\delta_t=\abs{s^{(t)}-\bar u_t}_N$ for $0\le t\le T$ and, for $0\le t<T$, $\beta_t=N^{-1/2}\nrm{v_t-\tau_t(v_t)}$. Let $\chi$ be smooth with values in $[0,1]$, $\chi=1$ on $[-2,2]$ and $\chi=0$ outside $(-3,3)$, and let $W_t=N^{-1}\sum_i\chi(h_{t,i}/\eta_t)$ for $0\le t<T$. On $\{\nrm A\le L\}$, for $0\le t<T$,
+\begin{equation}\label{eq:fielddiff}
+ \abs{H_N(s^{(t)})-h_t}_N\le L'\delta_t+L\beta_t .
+\end{equation}
+If $\abs{h_{t,i}}>2\eta_t$ and $\abs{H_N(s^{(t)})_i-h_{t,i}}\le\eta_t$, then both updates give $\sgn h_{t,i}$. Hence
+\begin{equation}\label{eq:step}
+ \delta_{t+1}^2\le4W_t+\frac{4(L'\delta_t+L\beta_t)^2}{\eta_t^2}.
+\end{equation}
+
+\emph{Choice of constants.} Let $\bar\delta_1,\dots,\bar\delta_T>0$ be prescribed bounds, and put $\bar\delta_0=0$. Work backwards from $t=T-1$ to $t=0$, for $t\ge1$ decreasing $\bar\delta_t$ whenever required. Given $\bar\delta_{t+1}$, choose $\omega_t>0$ with $4\omega_t\le\bar\delta_{t+1}^2/2$. Choose $\eta_t$ so that $\P(\abs{H_t^*}\le4\eta_t)<\omega_t/8$. Choose $\bar\beta_t>0$, and $\bar\delta_t>0$ if $t\ge1$, with
+\[
+ \frac{(L'\bar\delta_t+L\bar\beta_t)^2}{\eta_t^2}<\min\Bigl(\frac{\omega_t}8,\frac{\bar\delta_{t+1}^2}8\Bigr),\qquad L\bar\delta_t\le\frac{\bar\beta_t}4 .
+\]
+By Proposition~\ref{prop:prob} choose $B_t$ such that, with probability tending to one, the part of $N^{-1/2}\nrm{A^Ts^{(t)}}$ coming from entries larger than $B_t$ is at most $\bar\beta_t/4$.
+
+\emph{Bounds in probability.} We claim that, with probability tending to one, $\delta_t\le\bar\delta_t$ for $t\le T$, and $\beta_t\le\bar\beta_t/2$ and $W_t\le\omega_t/2$ for $t<T$. We have $\delta_0=0$. If $\delta_t\le\bar\delta_t$, then, because $x-\tau_t(x)$ has Lipschitz constant one and is bounded by $\abs x1_{\{\abs x>B_t\}}$,
+$\beta_t\le\bar\beta_t/4+L\bar\delta_t\le\bar\beta_t/2$. By \eqref{eq:fielddiff}, $W_t$ is at most the fraction of sites with $\abs{H_N(s^{(t)})}\le4\eta_t$ plus $(L'\bar\delta_t+L\bar\beta_t)^2/\eta_t^2$. The first is less than $\omega_t/8$ with probability tending to one, by weak convergence on a closed set. So $W_t\le\omega_t/2$, and \eqref{eq:step} gives $\delta_{t+1}\le\bar\delta_{t+1}$.
+
+\emph{Exponential bounds.} The quantities $W_t$ and $\beta_t^2$ are among the functions $F$. By Lemma~\ref{lem:conc}, outside an event of probability $e^{-cN}$ all of them satisfy $W_t<\omega_t$ and $\beta_t<\bar\beta_t$. On this event and $\{\nrm A\le L\}$, \eqref{eq:step} applied successively from $\delta_0=0$ gives $\delta_t\le\bar\delta_t$ for all $t\le T$. This last step is deterministic.
+
+\emph{Conclusion.} The frequency of a history $(\epsilon_0,\dots,\epsilon_T)$ in the regularized dynamics is taken to be the average over the sites of $\prod_{t=0}^T[(1+\epsilon_t\bar u_t)/2]$. This polynomial is replaced by a smooth function on $\R^{T+1}$ that agrees with it on $[-1,1]^{T+1}$ and is bounded with its first and second derivatives; the average is then among the functions $F$. The same is done for the individual spin means, which give the error fractions. The regularized frequency differs from the true frequency by at most $C\sum_t\delta_t$. Likewise $\abs{S_N(s^{(t)})-S_N(\bar u_t)}\le C\delta_t$ on the operator event, and $S_N(\bar u_t)$ is one of the functions $F$. Take $C\sum_t\bar\delta_t<\varepsilon/8$. By Proposition~\ref{prop:prob} the regularized quantities are within $\varepsilon/4$ of the predictions with probability tending to one, by Lemma~\ref{lem:conc} within $\varepsilon/2$ with exponentially small exceptions, and so the true ones are within $\varepsilon$.
+\end{proof}
+
+\section{Zero load, uniformity, and every pattern}\label{sec:quant}
+
+\subsection{Zero load}
+\begin{lemma}\label{lem:zero}
+Let $K/N\to0$, $K\ge0$, and let the cue be deterministic with a fraction of errors tending to $d<1/2$. For every $\varepsilon>0$ there is $c>0$ such that for large $N$, with probability at least $1-e^{-cN}$, the error fractions at times $1,\dots,T$ are below $\varepsilon$ and the scores at these times are within $\varepsilon$ of $1$.
+\end{lemma}
+\begin{proof}
+For a fixed $s\in\{\pm1\}^N$ the numbers $g_j=(A^Ts)_j$ are independent and satisfy the hypotheses of Lemma~\ref{lem:tails}(ii), and $\E e^{g_j^2/4}\le\sqrt2$. Hence $\P(N^{-1}\nrm{A^Ts}^2>\theta^2)\le2^{K/2}e^{-\theta^2N/4}$, which is exponentially small for every fixed $\theta>0$ because $K=o(N)$. Apply this to $s=s^{(0)}$ and to $s=\one$, and assume also $\nrm A\le10$.
+
+In the first step $H_N(s^{(0)})=m_N(s^{(0)})\one+q$ with $\abs q_N\le10\theta+a_N+1/N$, and $m_N(s^{(0)})\to1-2d>0$. The new error fraction is at most the fraction of sites with $\abs{q_i}\ge m_N(s^{(0)})$, hence at most $\abs q_N^2/m_N(s^{(0)})^2$, which is as small as desired. If at some time the error fraction is $\epsilon'$, then $\abs{s-\one}_N=2\sqrt{\epsilon'}$, so $N^{-1/2}\nrm{A^Ts}\le\theta+20\sqrt{\epsilon'}$, and the same estimate bounds the next error fraction by $(10\theta+200\sqrt{\epsilon'}+a_N+1/N)^2/(1-2\epsilon')^2$. Choose $\theta$ small enough for $T$ steps. The score differs from $m_N(s)^2$ by at most $(\theta+20\sqrt{\epsilon'})^2+a_N$.
+\end{proof}
+
+\begin{corollary}\label{cor:zero}
+Fix $t\ge1$ and $d_0<1/2$. As $a\downarrow0$, $e_t(a,d)\to0$ and $S_t(a,d)\to1$ uniformly for $0\le d\le d_0$.
+\end{corollary}
+\begin{proof}
+Otherwise there are $\theta>0$, $a_n\downarrow0$ and $d_n\to d\le d_0$ with $\abs{e_t(a_n,d_n)}+\abs{S_t(a_n,d_n)-1}\ge\theta$. By Proposition~\ref{prop:prob} at the fixed parameters $(a_n,d_n)$ there are $N_n\ge n$, $K_n$ with $\abs{K_n/N_n-a_n}\le1/n$ and a cue with error fraction within $1/n$ of $d_n$, for which the error and score at time $t$ are within $\theta/8$ of $(e_t,S_t)(a_n,d_n)$ with probability at least $1/2$. We may take $N_n$ increasing. This sequence has $K_n/N_n\to0$ and contradicts Lemma~\ref{lem:zero}.
+\end{proof}
+
+\subsection{From sequences to uniform bounds, and to every pattern}
+Let $\mathcal G$ be a property of a pair (gauged matrix $X$, gauged cue) that is invariant under simultaneous permutations of the sites, such as a property of error fractions and scores along the parallel dynamics. Let $p(N,K,l)$ be the probability over $X$ that $\mathcal G$ fails for a given cue with exactly $l$ errors. By invariance it depends on the cue only through $l$.
+
+\begin{lemma}\label{lem:quant}
+Let $\mathcal Z\subset[0,\infty)\times[0,1]$ be compact. Suppose that for every sequence with $N\to\infty$ and $(K/N,l/N)\to(a,d)\in\mathcal Z$ there is $c>0$ with $p(N,K,l)\le e^{-cN}$ eventually. Then:
+
+\textup{(i)} There are $c,\eta>0$, $N_0$ such that $p(N,K,l)\le e^{-cN}$ whenever $N\ge N_0$ and $(K/N,l/N)$ is within $\eta$ of $\mathcal Z$.
+
+\textup{(ii)} If $\mathcal Z=\mathcal A\times\mathcal D$, there are $c',\eta'>0$, $N_0'$ such that for $N\ge N_0'$ and $(M-1)/N$ within $\eta'$ of $\mathcal A$, with probability at least $1-e^{-c'N}$ over the patterns, for every target and every $d\in\mathcal D$ the conditional probability that $\mathcal G$ fails for a cue at damage rate $d$ is at most $e^{-c'N}$.
+\end{lemma}
+\begin{proof}
+(i) If not, for each $n$ there are $N_n\ge n$, with $N_n>N_{n-1}$, and $(K_n,l_n)$ with $(K_n/N_n,l_n/N_n)$ within $1/n$ of $\mathcal Z$ and $p(N_n,K_n,l_n)>e^{-N_n/n}$. A subsequence converges to a point of $\mathcal Z$ and contradicts the hypothesis.
+
+(ii) Let the distance on the product be the maximum of the two distances, $K=M-1$ and $K/N$ within $\eta$ of $\mathcal A$. For the target $\mu$ and given patterns, let $F^\mu_l$ be the proportion of cues with exactly $l$ errors for which $\mathcal G$ fails, so $\E F_l^\mu=p(N,K,l)$. Let $\mathcal L$ be the set of $l$ with $l/N$ within $\eta$ of $\mathcal D$. The number of errors of a cue at rate $d$ is binomial and lies outside $\mathcal L$ with probability at most $2e^{-2\eta^2N}$ when $d\in\mathcal D$. Therefore
+\[
+ \sup_{d\in\mathcal D}\P(\mathcal G\text{ fails}\mid\text{patterns})\le2e^{-2\eta^2N}+\sum_{l\in\mathcal L}F_l^\mu,\qquad\E\sum_{l\in\mathcal L}F_l^\mu\le(N+1)e^{-cN}.
+\]
+Markov's inequality at level $e^{-cN/2}$ and a union over the $M=O(N)$ targets complete the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem A]
+Let $\mathcal G$ be the property that the stated quantities are within $\varepsilon$ of the predictions at $(a,d)$. Apply Lemma~\ref{lem:quant} with $\mathcal Z=\{(a,d)\}$. The hypothesis is Proposition~\ref{prop:exp} for $a>0$ and Lemma~\ref{lem:zero} for $a=0$, where time $0$ is included since $N^{-1}\nrm{A^Ts^{(0)}}^2$ is small. The proofs in Sections~\ref{sec:law} and~\ref{sec:exp} apply to any sequence of $N$ tending to infinity.
+\end{proof}
+
+\section{A bound for the score on a sphere}\label{sec:shell}
+
+For $0<r<1/2$ let $\sh$ be the set of $\sigma\in\{\pm1\}^N$ with exactly $\lceil rN\rceil$ negative entries. In gauge these are the configurations at error fraction $\lceil rN\rceil/N$ from the target. Put
+\begin{equation}\label{eq:B}
+ z=\Phi^{-1}(1-r),\qquad w=2\phi(z),\qquad B_r(a)=(1-2r)^2+w^2+2w\sqrt a .
+\end{equation}
+
+\begin{proposition}\label{prop:shell}
+Let $0<a_*<1$, $0<r<1/2$ and $\Lambda=\sqrt{a_*}+w$. Suppose there are $u\in(0,1)$ and $k>0$ with
+\begin{equation}\label{eq:absorb}
+ u>8r^2\log\tfrac1r,\qquad \Lambda^2>u+.01,\qquad k<2-4\phi(z)-8u\,\phi(\sqrt3),\qquad 2k\Lambda-uk^2>1 .
+\end{equation}
+Then for every $\varepsilon>0$ there are $c,\eta>0$ and $N_0$ such that for $N\ge N_0$ and all $K\le(a_*+\eta)N$,
+\[
+ \P\Bigl(\max_{\sigma\in\sh}S_N(\sigma)>B_r(a_*)+\varepsilon\Bigr)\le e^{-cN}.
+\]
+\end{proposition}
+
+So one reference load $a_*$ serves all smaller loads. The conditions \eqref{eq:absorb} are monotone in $a_*$. For the radii used below they hold in the following ranges with the common choice $u=.026$, $k=1.6$:
+\begin{equation}\label{eq:pairs}
+\begin{tabular}{c|ccccc}
+$r$ & .03 & .027 & .0255 & .025 & .023\\\hline
+tested for $a_*\ge$ & .04 & .13 & .134 & .135 & .136
+\end{tabular}
+\end{equation}
+The pairing matters. For $r=.025$ and $a_*=.04$ the same $u,k$ give $2k\Lambda-uk^2=.947\ldots<1$, and the test fails. With $u$ just above $8r^2\log(1/r)$ and $k$ just below the third bound in \eqref{eq:absorb}, all of the radii $.03,.027,.0255,.025,.024,.023,.021,.0167$ pass down to $a_*=.04$; the smallest value of $2k\Lambda-uk^2$ is then $1.0039\ldots$, at $r=.0167$. These tests are in \prog{constants.py}. For $a_*=.04$, $r=.03$ one has $B_r(a_*)<.96$.
+
+\begin{proof}
+All statements ``up to $o(1)$'' about random quantities mean: up to any fixed error, outside an event of exponentially small probability. The proof first treats $K/N\to a_*$, and we write $m=1-2r$ and note $m_N(\sigma)^2\le m^2$ on $\sh$. For $\sigma\in\sh$ let $\zeta=X^T\sigma/N\in\R^K$, so that $S_N(\sigma)=m_N(\sigma)^2+\nrm\zeta^2-a_N$. Assume $\nrm X\le10\sqrt N$; then $\nrm\zeta\le10$.
+
+\emph{Step 1: separate the large overlaps.} Let $I=\{j:\abs{\zeta_j}>N^{-2/5}\}$. Then $\abs I\le100N^{4/5}$, and the number of possible sets $I$ is $\exp(O(N^{4/5}\log N))=e^{o(N)}$. Put $t=\nrm{\zeta_I}$ and $l=\nrm{\zeta_{I^c}}$. For $I=\varnothing$ we put $t=0$ and $U=0$ and omit the vector $b$ in what follows; the bounds are then used at zero offset.
+
+\emph{Step 2: $t^2<u$.} Fix $I\ne\varnothing$ and a unit vector $b\in\R^I$ and let $U=X_Ib$. The entries $U_i$ are independent and symmetric, with variance one and $\E e^{sU_i}\le e^{s^2/2}$. If $E$ is the set of negative entries of $\sigma$, then
+\[
+ b^T\zeta_I=\frac1N\sum_iU_i+\frac2N\sum_{i\in E}(-U_i).
+\]
+The first term is $o(1)$. For the second, fix $D$ and split $-U_i\le x_i+(-U_i-D)_+$, $x_i=\min(-U_i,D)$. The average of $(-U_i-D)_+$ over all sites has mean tending to zero as $D\to\infty$ uniformly in $b$, and a bounded exponential moment, so it is below any fixed level for large $D$. For $\lambda>0$ and $r_N=\lceil rN\rceil/N$, Jensen's inequality gives
+\[
+ \frac1N\sum_{i\in E}x_i\le\frac{r_N}\lambda\log\Bigl(\frac1{r_NN}\sum_{i=1}^Ne^{\lambda x_i}\Bigr).
+\]
+The variables $e^{\lambda x_i}$ are bounded by $e^{\lambda D}$ and have mean at most $e^{\lambda^2/2}$. So the right side is at most $\frac r\lambda(\log\frac1r+\frac{\lambda^2}2)+o(1)$. With $\lambda=\sqrt{2\log(1/r)}$ this equals $r\sqrt{2\log(1/r)}+o(1)$, uniformly in $E$. Hence $b^T\zeta_I\le2r\sqrt{2\log(1/r)}+o(1)$ for all $\sigma\in\sh$. A net of fixed precision on the unit sphere of $\R^I$ has $e^{o(N)}$ points, and changing $b$ by $\Delta b$ changes the left side by at most $10\nrm{\Delta b}$. So the bound holds simultaneously for all $I$ and $b$. When $t>0$, taking $b=\zeta_I/t$ gives $t^2\le8r^2\log(1/r)+o(1)<u$.
+
+\emph{Step 3: a maximum before selection.} If $l<.1$ then $\nrm\zeta^2<u+.01<\Lambda^2$ and nothing remains to be proved. Otherwise $y=\zeta_{I^c}/l$ lies in
+\[
+ \mathcal C_I=\{y\in\R^{I^c}:\nrm y=1,\ \nrm y_\infty\le10N^{-2/5}\}.
+\]
+Fix $I$, a unit vector $b\in\R^I$ and $0\le t\le1$, put $U=X_Ib$, and consider
+\begin{equation}\label{eq:Z}
+ Z=\frac1N\max_{\sigma\in\sh,\,y\in\mathcal C_I}\bigl\{\sigma^TX_{I^c}y+2t\,\sigma^TU\bigr\}.
+\end{equation}
+\emph{Upper tail.} At a given $X$ take a maximizing pair. The linear form in the entries of $X$ has coefficients $\sigma_iy_j/N$ and $2t\sigma_ib_j/N$, with sum of squares $(1+4t^2)/N\le5/N$. Flipping one entry decreases $Z$ by at most twice the modulus of its coefficient. So the sum of the squares of the positive decreases is at most $20/N$. By Lemma~\ref{lem:ent}, $\log\E e^{\lambda(Z-\E Z)}\le10\lambda^2/N$ for $\lambda>0$, and with $\lambda=N\theta/20$
+\begin{equation}\label{eq:uppertail}
+ \P(Z>\E Z+\theta)\le e^{-N\theta^2/40}.
+\end{equation}
+
+\emph{Step 4: Gaussian entries for the small overlaps.} Take a maximal $\delta$-separated subset $\mathcal Y$ of $\mathcal C_I$. It has at most $(1+2/\delta)^K$ points, and replacing $\mathcal C_I$ by $\mathcal Y$ lowers $\E Z$ by at most $\delta\,\E\nrm X/\sqrt N\le11\delta$. Replace the maximum over $\sh\times\mathcal Y$ by
+\[
+ \Psi=\frac1{\beta N}\log\sum_{\sigma\in\sh,\,y\in\mathcal Y}\exp\beta\bigl(\sigma^TX_{I^c}y+2t\sigma^TU\bigr),
+\]
+which exceeds it by at most $(\log2+\frac KN\log(1+2/\delta))/\beta$. The third derivative of $\Psi$ in an entry $X_{ij}$, $j\notin I$, is $\beta^2/N$ times a third centred moment of $\sigma_iy_j$ under a Gibbs measure, hence at most $8\beta^2(10N^{-2/5})^3/N$ in modulus. Replace the entries of $X_{I^c}$ one by one by independent standard normals. The first two moments agree, so by Taylor's formula each replacement costs at most this bound (the third absolute moments add up to less than $6$, and there is a factor $1/6$). The total over at most $N^2$ entries is $O(\beta^2N^{-1/5})$. The columns in $I$ are left binary. No comparison with a Gaussian matrix is claimed in directions with large coordinates.
+
+\emph{Step 5: comparison.} Let $G$ be the $N\times\abs{I^c}$ matrix of standard normals just introduced, and let $g\in\R^N$, $h\in\R^{I^c}$ be independent standard normal vectors. For two pairs put $q=\sigma\cdot\sigma'/N$ and $p=y\cdot y'$. The increment variances satisfy
+\[
+ \E\bigl[(g\cdot\sigma+\sqrt Nh\cdot y)-(g\cdot\sigma'+\sqrt Nh\cdot y')\bigr]^2-\E\bigl[\sigma^TGy-\sigma'^TGy'\bigr]^2=2N(1-q)(1-p)\ge0 .
+\]
+By the Sudakov--Fernique inequality \cite{Vit}, applied conditionally on $U$ with the common offset $2t\sigma^TU$, the mean of the maximum for $\sigma^TGy$ is at most that for $g\cdot\sigma+\sqrt Nh\cdot y$. The $h$ term contributes at most $\E\nrm h/\sqrt N\le\sqrt{K/N}$. In the $\sigma$ term add $z$ to every coefficient and subtract $z\sum_i\sigma_i=zNm_N(\sigma)$; then drop the constraint $\sigma\in\sh$. With $\mathcal F(x)=\E\abs{g_1+x}$ this gives
+\[
+ \E\mathcal F(z+2tU_1)-zm+O(1/N).
+\]
+Now $\mathcal F(x)=2\phi(x)+x(2\Phi(x)-1)$, so $\mathcal F(z)-zm=2\phi(z)=w$. Further $\mathcal F''=2\phi$ and $\mathcal F''''(x)=2(x^2-1)\phi(x)\le4\phi(\sqrt3)$. The variable $U_1$ is symmetric with $\E U_1^2=1$ and $\E U_1^4=3-2\sum_jb_j^4\le3$. Taylor's formula gives $\E\mathcal F(z+2tU_1)\le\mathcal F(z)+4\phi(z)t^2+8\phi(\sqrt3)t^4$. Altogether, letting $N\to\infty$, then $\beta\to\infty$, then $\delta\to0$,
+\begin{equation}\label{eq:mean}
+ \E Z\le\Lambda+4\phi(z)t^2+8\phi(\sqrt3)t^4+o(1)\le\Lambda+(2-k)t^2+o(1)\qquad(t^2\le u),
+\end{equation}
+uniformly in $I$, $b$ and $t$.
+
+\emph{Step 6: return to the maximizer.} Nets of fixed precision for $b$ and $t$ and the list of sets $I$ have $e^{o(N)}$ elements. A change of $b$ and $t$ changes $Z$ by at most $20(\nrm{\Delta b}+\abs{\Delta t})$. So by \eqref{eq:uppertail} the bound \eqref{eq:mean} holds for $Z$ itself, simultaneously for all $I,b,t$ with $t^2\le u$. Insert the actual $I$ and $t$, with $b=\zeta_I/t$ when $t>0$ and any unit vector $b$ when $t=0$ and $I\ne\varnothing$, and test \eqref{eq:Z} with the actual $\sigma$ and $y$. The value is $l+2t^2$. Hence $l\le\Lambda-kt^2+o(1)$, and since $l\ge.1>0$,
+\[
+ \nrm\zeta^2=l^2+t^2\le\Lambda^2-t^2\bigl(2k\Lambda-k^2t^2-1\bigr)+o(1)\le\Lambda^2+o(1),
+\]
+by $t^2\le u$ and the last condition in \eqref{eq:absorb}. Adding $m^2-a_N$ and using $\Lambda^2-a_*=w^2+2w\sqrt{a_*}$ proves the claim when $K/N\to a_*$.
+
+\emph{Step 7: smaller loads.} The conditions \eqref{eq:absorb} are strict and $B_r$ is continuous. So there is $\eta>0$ such that $a'=a_*+\eta<1$ satisfies them with the same $u,k$ and $\abs{B_r(a')-B_r(a_*)}<\varepsilon/3$. Let $K\le a'N$, and add independent columns of signs up to $K'=\lceil a'N\rceil$ columns. The part already proved, at load $a'$ and with error $\varepsilon/3$, bounds the maximum for the padded matrix by $B_r(a')+\varepsilon/3$. Choose a maximizer $\sigma$ of the original score on $\sh$ by a deterministic rule from the original matrix. Conditionally on that matrix, the new squared overlaps sum to $N^{-1}\sum_{K<j\le K'}g_j^2$ with $g_j$ as in Lemma~\ref{lem:tails}(ii). This is within $\varepsilon/3$ of $(K'-K)/N$ outside an event of exponentially small probability, uniformly in $K$, and $(K'-K)/N$ is exactly the increase of the subtracted term $a_N$. So the original maximum is at most the padded maximum plus $\varepsilon/3$, hence at most $B_r(a_*)+\varepsilon$.
+\end{proof}
+
+\section{Proof of Theorems B and C}\label{sec:proofBC}
+
+\subsection{Trapping}
+\begin{lemma}\label{lem:trap}
+Let $s\in\{\pm1\}^N$ have error fraction below $r$ and score $S_N(s)>\max_{\sigma\in\sh}S_N(\sigma)$. Then under every serial schedule started at $s$ the error fraction stays strictly below $r$, and only finitely many changes occur. If every site is visited infinitely often, the final state is a fixed point.
+\end{lemma}
+\begin{proof}
+A serial update that changes site $i$ requires $s_i(Js)_i<0$, and since $J_{ii}=0$ it changes $S_N$ by $-4s_i(Js)_i/N>0$. The number of errors changes by one at each change. A path that reaches error fraction $\ge r$ must therefore visit a state with exactly $\lceil rN\rceil$ errors, that is, an element of $\sh$. Its score would be larger than $S_N(s)$, a contradiction. The score increases strictly at each change and takes finitely many values, so the changes stop. If each site is visited infinitely often, no site of the final state wants to change.
+\end{proof}
+
+The argument is deterministic and applies to all schedules at once; no union over schedules is needed.
+
+\subsection{The numerical input}
+The next statement collects what is verified by computer for Theorems B and C. The method is described in Appendices~\ref{app:three}--\ref{app:second}.
+
+\begin{proposition}[verified in interval arithmetic]\label{prop:num}
+\textup{(i)} For each row of Table~\ref{tab:rect} and each column, let $\mathcal A=[0,a_0]$, $\mathcal D=[0,d_0]$. For every $a\in\mathcal A$, $a>0$, and $d\in\mathcal D$ there are a load $a_*\ge\max(a,.04)$ and a radius $r$ for which \eqref{eq:absorb} was tested, such that
+\[
+ e_3(a,d)<e_*,\qquad e_3(a,d)<r\le.03,\qquad S_3(a,d)>B_r(a_*)+5\cdot10^{-6}.
+\]
+Here $r=.03$ for $a\le.13$, $r=.027$ for $.13<a\le.134$, $r=.0255$ for $.134<a\le.135$ and $r=.025$ for $.135<a\le.1356$. In the first column even $e_3<.00799$.
+
+\textup{(ii)} For each row of Table~\ref{tab:points}, $e_T(a,d)<e_*$ and $S_T(a,d)>B_\rho(a)+10^{-6}$.
+
+\textup{(iii)} For each load $a$ of Table~\ref{tab:edge} let $d_1<d_2$ be the ends of the bracket and $d_0$ the entry of Table~\ref{tab:rect} in the column $e_*=.8\%$. Then $d_0\le d_1$, $e_3(a,\cdot)<.008$ on $[d_0,d_1]$, $e_3(a,\cdot)>.008$ on $[d_2,1/2]$, $\partial_de_3(a,\cdot)>0$ on $[d_1,d_2]$, and $S_3(a,d)>B_r(a)+10^{-6}$ for $d\in[d_0,d_2]$ with the radius $r$ from \textup{(i)}.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem B]
+The rows of Table~\ref{tab:short} are contained in the other two tables. Fix a row, and let $\mathcal R=\{.03,.027,.0255,.025,.023\}\cap(0,\rho]$. Let $\mathcal G$ be the property
+\[
+ E_T<e_*\quad\text{and, for some }r\in\mathcal R,\quad E_T<r\ \text{ and }\ S_N(s^{(T)})>\max_{\sigma\in\sh}S_N(\sigma).
+\]
+It is invariant under permutations of the sites. By Lemma~\ref{lem:trap} it implies (i)--(iii) of the theorem. By Lemma~\ref{lem:quant}(ii) it remains to verify the hypothesis of that lemma for $\mathcal Z=\mathcal A\times\mathcal D$. Let $(K/N,l/N)\to(a,d)\in\mathcal Z$.
+
+If $a>0$, Proposition~\ref{prop:num} supplies $r$ and $a_*\ge a$ ($a_*=a$, $r=\rho$ in Table~\ref{tab:points}) with $e_T(a,d)<\min(e_*,r)$ and $S_T(a,d)>B_r(a_*)$. By Proposition~\ref{prop:exp} the error and score at time $T$ are within any fixed distance of $e_T$ and $S_T$, and by Proposition~\ref{prop:shell} the maximum on $\sh$ is at most $B_r(a_*)$ plus any fixed error, each outside an event of exponentially small probability. Choose both tolerances smaller than one third of the available gaps.
+
+If $a=0$, then $d<1/2$ in all tables. By Lemma~\ref{lem:zero} the error is arbitrarily small and the score arbitrarily close to $1$, while $B_{.03}(.04)<.96$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem C]
+By Proposition~\ref{prop:num}(i), $e_3(a,\cdot)<.00799$ on $[0,d_0]$. With (iii), $e_3(a,\cdot)-.008$ is negative on $[0,d_1]$, positive on $[d_2,1/2]$, and strictly increasing on $[d_1,d_2]$. So it has exactly one zero $d_*$ in $[0,1/2]$, and $d_1<d_*<d_2$; it is negative before and positive after $d_*$. For a compact $\mathcal D\subset[0,d_*)$ we have $e_3<.008$ and $S_3(a,d)>B_r(a_*)$ for a tested pair on $\{a\}\times\mathcal D$, and the proof of Theorem~B applies. For a compact $\mathcal D\subset(d_*,1/2]$ let $\mathcal G$ be the property $E_3>.008$. Since $e_3(a,\cdot)>.008$ on $\mathcal D$ and $a>0$, Proposition~\ref{prop:exp} gives the hypothesis of Lemma~\ref{lem:quant}.
+\end{proof}
+
+\section{A second comparison and Theorem D}\label{sec:second}
+
+This section replaces $\Lambda=\sqrt{a_*}+w$ in Proposition~\ref{prop:shell} by another number $\Lambda_2$. For the parameter choices verified below, the second comparison gives a smaller bound. It is used only for Theorem~D and for Remark~\ref{rem:138}.
+
+\subsection{Statement}
+Let $0<a<1$, $0<r<1/2$, $m=1-2r$. Choose $c>0$, $z>0$ and $x_0\in(0,1)$. For $x\in[0,1]$ let $D(x)$ be the unique positive root of
+\begin{equation}\label{eq:root}
+ 1=\frac{ax}{D^2}+\frac{a(1-x)}{D(D+c(1-x))},\qquad\text{and}\qquad P(x)=\frac{ax}{D(x)^2}.
+\end{equation}
+Put $D=D(x_0)$, $P=P(x_0)\in(0,1)$, $\kappa=\sqrt P$, $\nu=\sqrt{1-P}$ and
+\begin{align}
+ \Lambda_2={}&\tfrac12\Bigl[D+PD+\tfrac ac\log\Bigl(1+\tfrac{c(1-x_0)}D\Bigr)-cx_0(1-P)\Bigr]\notag\\
+ &+\tfrac{c\nu^2}2+2\kappa\phi(z/\kappa)+2z\bigl(r-\Phi(-z/\kappa)\bigr)+\E\,b(\abs{z+\kappa g}),\label{eq:L2}\\
+ b(t)={}&\tfrac1c\log\bigl\{\Phi(t/\nu+c\nu)+e^{-2ct}\Phi(-t/\nu+c\nu)\bigr\},\notag
+\end{align}
+with $g$ standard normal. Let also $M_4=4\phi(\sqrt3)/\kappa^3$ and $M_2=2\phi(z/\kappa)/\kappa+M_4/(2c^2)$.
+
+\begin{proposition}\label{prop:second}
+Suppose that $u\in(0,1)$ and $k>0$ satisfy
+\[
+ u>8r^2\log\tfrac1r,\qquad\Lambda_2^2>u+.01,\qquad k<2-2M_2-2M_4u,\qquad2k\Lambda_2-uk^2>1 .
+\]
+Then for every $\varepsilon>0$ there are $c',\eta>0$, $N_0$ such that for $N\ge N_0$ and $K\le(a+\eta)N$ the probability that $\max_{\sh}S_N$ exceeds $(1-2r)^2+\Lambda_2^2-a+\varepsilon$ is at most $e^{-c'N}$.
+\end{proposition}
+
+Steps 1--4, 6 and 7 of the proof of Proposition~\ref{prop:shell} are unchanged, with $\Lambda_2$ in place of $\Lambda$. (In Step~7 the quantities depend continuously on the reference load for fixed $c,z,x_0$. So $\eta$ can be chosen such that the strict conditions persist at $a+\eta<1$ and the full bound $(1-2r)^2+\Lambda_2^2-a$ changes by less than $\varepsilon/3$ between the loads $a$ and $a+\eta$; the remaining $2\varepsilon/3$ are divided as before.) Only the mean in Step~5 has to be bounded again. Let $\mathcal Y$ be the finite net, $\abs{\mathcal Y}\le(1+2/\delta)^K$, let $K_1=\abs{I^c}$, so $K_1/N\to a$, and define
+\begin{equation}\label{eq:f}
+ f(x)=\E_g\frac1c\log\E_{g'}\exp\bigl(c\abs{x+\kappa g+\nu g'}\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:second}
+Uniformly in $I$, $b$ and $t\in[0,1]$, as $N\to\infty$ and then $\delta\to0$,
+\[
+ \frac1N\E\max_{\sigma\in\sh,\,y\in\mathcal Y}\{\sigma^TGy+2t\sigma^TU\}\le\E f(z+2tU_1)-zm+\max_{0\le x\le1}\Bigl\{\mathcal S(x)+\frac{c(Px-1)}2\Bigr\}+o(1),
+\]
+where $\mathcal S(x)=\inf_{D>0}\bigl\{\frac{D+c(1-x)}2+\frac a{2c}\log\bigl(1+\frac{c(1-x)}D\bigr)+\frac{ax}{2D}\bigr\}$.
+\end{lemma}
+
+The proof occupies Sections \ref{sec:interp}--\ref{sec:end}. Section \ref{sec:eval} then evaluates the bound.
+
+\subsection{Interpolation with one maximized parameter}\label{sec:interp}
+Fix the net and $\beta>c$, and put $\theta=c/\beta\in(0,1)$. For $s\in[0,1]$ and $x\in[0,1]$ let the energy of $(\sigma,y)$ be the sum of $2t\sigma^TU$, an outer centred Gaussian process with covariance $NC_0$ and an independent inner one with covariance $N(C-C_0)$, where, with $q=\sigma\cdot\sigma'/N$ and $p=y\cdot y'$,
+\[
+ C=s\,qp+(1-s)(q+p),\qquad C_0=s\,qp+(1-s)(Pq+xp).
+\]
+The whole matrix term $\sqrt s\,\sigma^TGy$ is outer; the linear fields $\sqrt{1-s}\,g\cdot\sigma$ and $\sqrt{1-s}\sqrt N\,h\cdot y$ are split between outer and inner parts in the proportions $P:1-P$ and $x:1-x$. Let $\mathcal Z$ be the sum of $\exp(\beta\cdot\text{energy})$ over $\sh\times\mathcal Y$, let $\E_1$ average over the inner variables and $\E_0$ over all others, including $U$, and set
+\[
+ \mathcal V(s,x)=\frac1{cN}\E_0\log\E_1\mathcal Z^\theta,\qquad
+ \mathcal W(s)=\max_{0\le x\le1}\Bigl\{\mathcal V(s,x)+\frac{c(1-s)xP}2\Bigr\}.
+\]
+At $s=1$ there is no inner part, and $\mathcal V(1,x)=(\beta N)^{-1}\E\log\mathcal Z$ is at least the left side in Lemma~\ref{lem:second}.
+
+Two averages over pairs of configurations are needed. Given the outer variables, tilt the law of the inner variables by $\mathcal Z^\theta$. For $\E_\eq$ draw one tilted inner sample and two independent replicas from its Gibbs measure. For $\E_\nq$ draw two independent tilted inner samples and one replica from each. Both include the average over the outer variables. Gaussian integration by parts gives, for the derivative in any parameter on which the covariances depend,
+\begin{equation}\label{eq:deriv}
+ 2\partial\mathcal V=\beta\,\partial C(1,1)-(\beta-c)\,\E_\eq\partial C(q,p)-c\,\E_\nq\partial C_0(q,p).
+\end{equation}
+Indeed, twice differentiating $\mathcal Z^\theta$ in the energies gives a diagonal term with coefficient $\theta\beta^2$ and a same-sample pair term with coefficient $\theta(\theta-1)\beta^2$, for the total covariance; the outer logarithm adds $-\theta^2\beta^2$ times the product of two conditional gradients, for the outer covariance. Dividing by $cN$ and using $\theta\beta=c$ gives \eqref{eq:deriv}. It holds with one-sided derivatives where a variance vanishes, and shows that $\mathcal V$ is Lipschitz in $s$ and $x$, uniformly in $N$, for fixed $\beta$.
+
+In the variable $x$ only $C_0$ changes, and
+\[
+ \partial_x\Bigl\{\mathcal V+\frac{c(1-s)xP}2\Bigr\}=\frac{c(1-s)}2\bigl(P-\E_\nq p\bigr).
+\]
+Let $s<1$ and let $x$ be a maximizer. If $0<x<1$, then $\E_\nq p=P$; if $x=0$, then $\E_\nq p\ge P$; if $x=1$, then $\E_\nq p\le P$. Since $\E_\nq q$ is the mean squared norm of a conditional mean of $\sigma/\sqrt N$, it lies in $[0,1]$. In all three cases
+\begin{equation}\label{eq:signs}
+ (\E_\nq q-x)(\E_\nq p-P)\ge0 .
+\end{equation}
+The function $\mathcal W$ is Lipschitz. Where it is differentiable, its derivative equals the partial derivative in $s$ of the maximized expression at any maximizer held fixed. Now $\partial_sC=(1-q)(1-p)-1\ge-1$, with value $-1$ on the diagonal, and $\partial_sC_0=qp-Pq-xp=(q-x)(p-P)-xP$. By \eqref{eq:deriv} the terms $\pm cxP$ cancel, and with \eqref{eq:signs}
+\begin{equation}\label{eq:Wprime}
+ 2\mathcal W'(s)\le-\beta+(\beta-c)-c\,\E_\nq[(q-x)(p-P)]\le-c-c\,\Cov_\nq(q,p).
+\end{equation}
+
+If the covariance were nonnegative up to a small error, integration would give $\mathcal W(1)\le\mathcal W(0)-c/2+o(1)$. That is the purpose of the next subsection. Note that a pointwise sign for $(q-x)(p-P)$ is not available, and that only the covariance under the law $\E_\nq$, with two different inner samples, matters.
+
+\subsection{Synchronization at the maximizer}\label{sec:sync}
+
+\emph{A Poisson representation.} Let $(w_i)$ be the points of a Poisson process on $(0,\infty)$ with intensity $\theta w^{-1-\theta}dw$, and attach to each $i$ an independent copy of the inner variables, with partition function $\mathcal Z_i$. Let $\ang\cdot$ be the random Gibbs measure on triples $(i,\sigma,y)$ with weight $w_i\exp(\beta H_i(\sigma,y))$. Conditionally on the outer variables, the points $w_i\mathcal Z_i$ with their marks form a Poisson process in which the intensity is multiplied by $\E_1\mathcal Z^\theta$ and the marks are independent with the law tilted by $\mathcal Z^\theta$. This gives three facts.
+\begin{itemize}[nosep]
+\item $\sum_iw_i\mathcal Z_i$ has, conditionally, the law of $(\E_1\mathcal Z^\theta)^{1/\theta}\sum_iw_i$. The sum $\sum_iw_i$ has Laplace transform $\exp(-\Gamma(1-\theta)\lambda^\theta)$, so its logarithm has a finite second moment. Hence $(\beta N)^{-1}\E\log\sum_iw_i\mathcal Z_i$ equals $\mathcal V$ plus a constant of order $1/N$ that does not depend on the parameters.
+\item The probability that two replicas have the same label is
+\[
+ \E\frac{\sum_iw_i^2}{(\sum_iw_i)^2}=\int_0^\infty\lambda e^{-\Gamma(1-\theta)\lambda^\theta}\,\theta\,\Gamma(2-\theta)\lambda^{\theta-2}d\lambda=1-\theta,
+\]
+and the coincidence of labels is independent of the tilted marks.
+\item Therefore the law $\mu$ of $(q,p)$ for two replicas under $\E\ang\cdot$ is
+\begin{equation}\label{eq:mix}
+ \mu=(1-\theta)\mu_\eq+\theta\mu_\nq,
+\end{equation}
+where $\mu_\eq,\mu_\nq$ are the laws under $\E_\eq,\E_\nq$.
+\end{itemize}
+
+\emph{Perturbation.} Take a finite list of pairs of rationals $\lambda,\lambda'\in[0,1]$ and integers $j\ge1$, and for each member an independent centred Gaussian process $\mathfrak g(\sigma,y)$ with covariance $N\psi$, $\psi=(\lambda q+\lambda'p)^j$; these are covariances of tensor powers. Add $\sum_\ell h_\ell\mathfrak g_\ell$ to the energies, as outer variables shared by all labels. The amplitudes $h_\ell$ are independent and uniform on $[\eta,2\eta]$, and are held fixed when Gibbs averages are taken and when $x$ is maximized. The perturbation adds the same term to $C$ and $C_0$, independent of $s$ and $x$. So \eqref{eq:signs} and \eqref{eq:Wprime} remain true, and by \eqref{eq:deriv} the values $\mathcal W(0)$ and $\mathcal W(1)$ change by $O(\eta^2)$, with a constant depending on $\beta$ and the list.
+
+\emph{Concentration at the maximizer.} Fix $s$ and all amplitudes except one, called $h$, with process $\mathfrak g$. Write $\mathcal W(h)$ for the maximized expression as a function of $h$, and let $x_h$ be its smallest maximizer. This is deterministic, since the maximized quantity is an expectation. We show that
+\begin{equation}\label{eq:gconc}
+ \E\bigl\langle\bigl|\mathfrak g/N-\E\ang{\mathfrak g/N}\bigr|\bigr\rangle\to0\quad\text{at }x=x_h,
+\end{equation}
+on average over $h\in[\eta,2\eta]$, uniformly in $s$ and the other amplitudes.
+
+Let $\hat{\mathcal V}(h,x)=(\beta N)^{-1}\log\sum_iw_i\mathcal Z_i$ minus the constant, so $\E\hat{\mathcal V}=\mathcal V$. For the same realization of all variables, $\hat{\mathcal V}$ is convex in $h$ with derivative $\ang{\mathfrak g/N}$. Hence $\mathcal V(\cdot,x)$ is convex, and so is $\mathcal W$, as a maximum of convex functions. The Lipschitz constant of $\hat{\mathcal V}$ in $h$ is at most $\max_{\sigma,y}\abs{\mathfrak g(\sigma,y)}/N$, which is bounded in $L^2$ uniformly in $N$ by a Gaussian union bound, since the precision of the net is fixed. Thus $\mathcal V$ and $\mathcal W$ have deterministic Lipschitz bounds in $h$, uniform in $N$.
+
+(a) For fixed $(h,x)$, $\E\abs{\hat{\mathcal V}-\mathcal V}\le CN^{-1/2}$. The conditional fluctuation given the outer variables comes from $\log\sum w_i$ and is $O(1/N)$. The remaining function $(cN)^{-1}\log\E_1\mathcal Z^\theta$ is Lipschitz in the outer Gaussian variables with constant $O(N^{-1/2})$, by the diagonal bound on the covariance. A flip of the entry of $X_I$ at $(i,j)$ changes it by at most $4t\abs{b_j}/N$, and $\sum_{i,j}16b_j^2/N^2=16/N$. The Gaussian Poincar\'e and Efron--Stein inequalities give the claim. The bound does not involve a supremum over $x$.
+
+(b) Let $\varsigma=N^{-1/8}$ and fix $x=x_h$. Then $\mathcal V(h',x)+\frac{c(1-s)xP}2\le\mathcal W(h')$ for $h'=h\pm2\varsigma$, with equality for $h'=h$. In particular, where $\mathcal W$ is differentiable, $\mathcal W'(h)=\partial_h\mathcal V(h,x)=\E\ang{\mathfrak g/N}$. The integral over $h$ of the difference of the two secant slopes of $\mathcal W$ on $[h,h+2\varsigma]$ and $[h-2\varsigma,h]$ telescopes and is $O(\varsigma)$. So this difference is at most $\sqrt\varsigma$ except for a set of $h$ of measure $O(\sqrt\varsigma)$.
+
+(c) By (a) and Markov, $\abs{\hat{\mathcal V}-\mathcal V}\le\varsigma^2$ at the three points $h,h\pm2\varsigma$, with $x=x_h$, outside an event of probability $O(N^{-1/2}\varsigma^{-2})=O(N^{-1/4})$. On the event that all three deviations are small, and for $h$ outside the exceptional set of (b),
+\[
+ \frac1{\beta N}\log\ang{e^{2\varsigma\beta\mathfrak g}}=\hat{\mathcal V}(h+2\varsigma,x)-\hat{\mathcal V}(h,x)\le\mathcal W(h+2\varsigma)-\mathcal W(h)+2\varsigma^2\le2\varsigma\bigl(\mathcal W'(h)+\sqrt\varsigma\bigr)+2\varsigma^2 .
+\]
+Exponential Markov gives $\ang{1\{\mathfrak g/N\ge\mathcal W'(h)+3\sqrt\varsigma\}}\le\exp(-\beta N(4\varsigma^{3/2}-2\varsigma^2))\le e^{-\beta N\varsigma^{3/2}}$. The lower tail is the same with $-2\varsigma$. Since $\mathfrak g$ is shared by all labels and there are at most $e^{CN}$ configurations, $\max\abs{\mathfrak g}/N$ has bounded second moment, and the exceptional events contribute $o(1)$. This proves \eqref{eq:gconc}.
+
+\emph{Ghirlanda--Guerra identities.} Let $F$ be a function of the overlaps of the first $n$ replicas with $\abs F\le1$, and write $\psi_{ab}$ for $\psi$ at replicas $a,b$. Integration by parts in the shared process gives
+\[
+ \E\ang{F\,\mathfrak g_1/N}=\beta h\,\E\Bigl\langle F\Bigl(\psi_{11}+\sum_{l=2}^n\psi_{1l}-n\psi_{1,n+1}\Bigr)\Bigr\rangle ,
+\]
+where $\mathfrak g_1$ is $\mathfrak g$ at the first replica and $\psi_{11}$ is constant. Subtract $\E\ang F$ times the case $n=1$, $F=1$. By \eqref{eq:gconc} the left side becomes $o(1)$, uniformly over all such $F$. Dividing by $n\beta h$,
+\begin{equation}\label{eq:GG}
+ \sup_{\abs F\le1}\Bigl|\E\ang{F\psi_{1,n+1}}-\frac1n\E\ang F\,\E\ang{\psi_{12}}-\frac1n\sum_{l=2}^n\E\ang{F\psi_{1l}}\Bigr|\to0
+\end{equation}
+on average over the amplitudes, uniformly in $s$, for every member of the list and every fixed $n$.
+
+\emph{Mourrat's theorem.} We use \cite[Theorem 5.3]{Mou}. Enumerate the rationals in $[0,1]$ as $(\lambda_n)$. For every $\epsilon>0$ there is $\epsilon'>0$ with the following property. Let a random probability measure on the product of the unit balls of two Hilbert spaces be given, with replicas and overlaps $q_{ab},p_{ab}$ in the two factors. Suppose that for all $n,h_1,h_2,j\le1/\epsilon'$ the quantity in \eqref{eq:GG}, with $\psi=(\lambda_{h_1}q+\lambda_{h_2}p)^j$ and $F$ continuous, is at most $\epsilon'$. Then, for every smooth $\varphi$ on $\R^2$, the expectation of $\varphi(q_{12},p_{12})$ under the averaged measure $\E\ang\cdot$ differs by at most $\epsilon(\nrm\varphi_\infty+\nrm{\nabla\varphi}_\infty)$ from its expectation under the coupling of the two averaged marginals by their quantile functions at one common uniform variable.
+
+Here the random measure is the image of $\ang\cdot$ under $(i,\sigma,y)\mapsto(\sigma/\sqrt N,y)$, a measure on pairs of unit vectors. The hypothesis is satisfied, for a list chosen according to $\epsilon'$, for all $(s,\text{amplitudes})$ outside a set of vanishing measure. The conclusion concerns the averaged law $\mu$ of \eqref{eq:mix}. It says nothing directly about replicas with different labels. That step is supplied by the following observation.
+
+\begin{lemma}\label{lem:chain}
+For fixed $\theta\in(0,1)$ and every $\epsilon_1>0$ there is $\epsilon>0$ such that, if $\mu=(1-\theta)\mu_\eq+\theta\mu_\nq$ on $[-1,1]^2$ is $\epsilon$-close in the above sense to the quantile coupling of its marginals, then $\Cov_\nq(q,p)\ge-\epsilon_1$.
+\end{lemma}
+\begin{proof}
+Otherwise there are $\mu^n,\mu_\nq^n$ with closeness tending to zero and $\Cov\le-\epsilon_1$. Along a subsequence $\mu^n\to\mu$ and $\mu^n_\nq\to\mu_\nq$ weakly, with $\theta\mu_\nq\le\mu$ as measures. The quantile couplings also converge to $\mu$. For a quantile coupling, two independent samples satisfy $(q-q')(p-p')\ge0$ almost surely. The set where this product is negative is open, so $\mu\otimes\mu$ gives it mass zero in the limit. Since $\theta^2\mu_\nq\otimes\mu_\nq\le\mu\otimes\mu$, so does $\mu_\nq\otimes\mu_\nq$. Hence $2\Cov_\nq(q,p)=\E(q-q')(p-p')\ge0$ in the limit, a contradiction.
+\end{proof}
+
+Nonnegative covariance under the mixture $\mu$ would not be enough; the domination $\theta\mu_\nq\le\mu$ is what transfers the ordering to the component.
+
+\emph{Order of the choices.} Fix the net and $\beta$, hence $\theta$. Given $\epsilon_1$, choose $\epsilon$ from Lemma~\ref{lem:chain}, then $\epsilon'$ and the finite list, then $\eta$ small, then let $N\to\infty$. Integrating \eqref{eq:Wprime} over $s$ and averaging over the amplitudes gives
+\begin{equation}\label{eq:Wfinal}
+ \limsup_{N\to\infty}\,[\mathcal W(1)-\mathcal W(0)]\le-\frac c2
+\end{equation}
+for the unperturbed quantities, since $\epsilon_1$ and $\eta$ are arbitrary. Only afterwards will $\beta\to\infty$ and $\delta\to0$. The bound $1/\theta$ on the density of $\mu_\nq$ is never needed uniformly in $\beta$.
+
+\subsection{The endpoint}\label{sec:end}
+At $s=0$ bound $\mathcal Z$ by its largest term times the number of terms. This costs $\log\abs{\sh\times\mathcal Y}/(\beta N)=O_\delta(1/\beta)$ in $\mathcal V(0,x)$. Then the spin and sphere parts separate. In the spin part add $z$ to each coefficient, subtract $zNm_N(\sigma)$ and drop the constraint; the inner exponential moment and the outer logarithm give $\E f(z+2tU_1)-zm+O(1/N)$. In the sphere part, for $\gamma>0$,
+\[
+ \sqrt N\nrm{\sqrt xh+\sqrt{1-x}h'}\le\gamma N+\frac{\nrm{\sqrt xh+\sqrt{1-x}h'}^2}{4\gamma}.
+\]
+With $\mathsf D=2\gamma-c(1-x)>0$ the Gaussian integral over $h'$, followed by the logarithm and the mean over $h$, gives for each of the $K_1$ coordinates
+\[
+ \frac1c\cdot\frac12\log\frac{2\gamma}{\mathsf D}+\frac x{2\mathsf D}.
+\]
+Division by $N$, $K_1/N\to a$ and $2\gamma=\mathsf D+c(1-x)$ give the expression defining $\mathcal S(x)$; choose $\mathsf D=D(x)$, which is bounded away from zero and infinity. Hence
+\[
+ \mathcal W(0)\le\E f(z+2tU_1)-zm+\max_x\Bigl\{\mathcal S(x)+\frac{cxP}2\Bigr\}+O_\delta(1/\beta)+o(1).
+\]
+Together with \eqref{eq:Wfinal} and the remark on $\mathcal V(1,x)$, and with $\beta\to\infty$, this proves Lemma~\ref{lem:second}. Uniformity in $I,b,t$ holds because otherwise a sequence of choices would violate the bound, and the proof applies to every sequence.\qed
+
+\subsection{Evaluation}\label{sec:eval}
+\emph{The maximum over $x$.} Setting the derivative in $D$ to zero gives \eqref{eq:root}. Its right side decreases in $D$ from $\infty$ to $0$, so the root is unique. At fixed $D$ its derivative in $x$ is $a/D^2-a/(D+c(1-x))^2\ge0$, so $D(x)$ is nondecreasing. The second term in \eqref{eq:root} then decreases strictly along the root, and $P(x)$ increases strictly from $0$ to $1$. By the envelope theorem,
+\[
+ \mathcal S'(x)=-\frac c2\Bigl[1-\frac{a(1-x)}{D(D+c(1-x))}\Bigr]=-\frac c2P(x).
+\]
+With $P=P(x_0)$ the function $\mathcal S(x)+cPx/2$ has derivative $\frac c2(P(x_0)-P(x))$, so its maximum is at $x_0$. Using $ax_0/(2D)=PD/2$, the maximum in Lemma~\ref{lem:second} equals the first line of \eqref{eq:L2}.
+
+\emph{The offsets.} Let $j(x)=c^{-1}\log\E e^{c\abs{x+\nu g'}}$, so that $f(x)=\E j(x+\kappa g)$. The function $j$ is even, and it is convex because $e^{c\abs\cdot}$ is log-convex and mixtures of log-convex functions are log-convex. Its slopes tend to $\pm1$, so $j''/2$ is a symmetric probability density. For $x\ge0$,
+\[
+ \E e^{c\abs{x+\nu g'}}=e^{c^2\nu^2/2}\bigl[e^{cx}\Phi(\tfrac x\nu+c\nu)+e^{-cx}\Phi(-\tfrac x\nu+c\nu)\bigr],
+\]
+and $j'$ is the quotient of the difference and the sum of these two terms. The first normal factor is the larger one, so $j'(x)\ge\tanh(cx)$. Hence the density $j''/2$ has mass at most $2e^{-2cx}$ outside $[-x,x]$, and second moment at most $\int_0^\infty4xe^{-2cx}dx=1/c^2$. Now $f''$ is twice the convolution of this density with the normal density of variance $P$, whose second derivative is at most $2\phi(\sqrt3)/\kappa^3$. Therefore $f''''\le M_4$ and, expanding at $z$ and using symmetry, $f''(z)\le M_2$. With $\E U_1^2=1$, $\E U_1^4\le3$,
+\[
+ \E f(z+2tU_1)\le f(z)+2M_2t^2+2M_4t^4 .
+\]
+
+\emph{The value at zero offset.} For $x\ge0$ the formula above reads $j(x)=x+c\nu^2/2+b(x)$. Since $\E\abs{z+\kappa g}=2\kappa\phi(z/\kappa)+z(1-2\Phi(-z/\kappa))$, the number $f(z)-zm$ equals the second line of \eqref{eq:L2}. Thus the mean in Step~5 is at most $\Lambda_2+(2-k)t^2+o(1)$ for $t^2\le u$. This proves Proposition~\ref{prop:second}.\qed
+
+The function $b$ is nonnegative, because $\E e^{c\abs V}\ge\E e^{cV}$, and nonincreasing, because $j'\le1$; and $b(t)\le e^{-2ct}/c$. This is how the last term of \eqref{eq:L2} is enclosed.
+
+\subsection{Proof of Theorem D}
+\begin{proposition}[verified in interval arithmetic]\label{prop:num2}
+Let $B^{(2)}$ denote $(1-2r)^2+\Lambda_2^2-a_*$.
+
+\textup{(i)} Let $r=.024$, $x_0=.9935$, $c=12$, $z=1.975$. The conditions of Proposition~\ref{prop:second} hold with $u=.12$, $k=1.6$ for $a_*\in\{.13575,.13585,.13590,.13593,.13595,.13597,.13599,.136\}$. These loads cut the rectangles of Theorem~D into strips. On each strip, $e_3<.00799$ and $S_3>B^{(2)}+10^{-6}$ with $a_*$ the upper end of the strip.
+
+\textup{(ii)} For $a_*=.1365$, $r=.023$, $x_0=.994$, $c=12.5$, $z=1.994$ the conditions hold with the same $u,k$; $1.00247175<B^{(2)}<1.00247225$, while $e_5(.1365,.035)=.00778903\ldots$ and $S_5(.1365,.035)=1.00249754\ldots$.
+\end{proposition}
+Theorem~D follows from this exactly as Theorem~B from Proposition~\ref{prop:num}, with Proposition~\ref{prop:second} in place of Proposition~\ref{prop:shell} and with the set of radii $\mathcal R=\{.024\}$ on the strips and $\mathcal R=\{.023\}$ at the point.\qed
+
+\begin{remark}\label{rem:radii}
+The point $(.1365,.035)$ shows that error and score can move in different directions. From the fourth to the fifth update the limiting error \emph{increases}, from $.74684\%$ to $.77890\%$. The score increases too, from $1.00246541$ to $1.00249754$, and only the second value exceeds the bound for the sphere. So the fifth update makes the state slightly worse and makes this sufficient test pass. The fifth score is still below the first bound $B_{.023}(.1365)=1.00252017\ldots$. Failure of such a test does not show that the network escapes. In the same sense, changing the radius does not remove the need for the finer bound within this method: at $.1365$ the first bound exceeds $1.00251$ for all radii $r$ with $e_5(.1365,.035)\le r\le.023$ (\prog{independent/radius.py}).
+\end{remark}
+
+\begin{remark}\label{rem:138}
+At load $.138$ with $r=.0167$, $x_0=.99645$, $c=16.62$, $z=2.125$ the second comparison bounds the score on the sphere by $1.00289060$, an improvement of more than $2.13\cdot10^{-5}$ over the first. No recall statement at this load is derived.
+\end{remark}
+
+\section{Finite networks}\label{sec:finite}
+
+The theorems are asymptotic, and their constants are not made explicit. Simulations were used to see how the predictions compare with networks of moderate size. They are not part of the proof. Uncertainties are one standard error over independent networks, in percentage points.
+
+\paragraph{The feedback term is visible.} Table~\ref{tab:feedback} compares the error after two updates on 32 independent networks with $N=12000$ with the limiting law, and with the shortcut that treats the noise in the second step as fresh with variance $a$. The shortcut is far too optimistic.
+
+\begin{table}[H]\centering
+\caption{Errors after two parallel updates, in per cent.}\label{tab:feedback}
+\begin{tabular}{@{}ccccc@{}}\toprule
+Load & Damage & Limiting law & Fresh-noise shortcut & Simulation\\\midrule
+.05 & 36\% & 4.343 & 0.021 & $4.453\pm.206$\\
+.08 & 29\% & 2.538 & 0.115 & $2.584\pm.100$\\
+.12 & 15\% & 1.024 & 0.287 & $1.032\pm.027$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Slow convergence at the extreme points.} Table~\ref{tab:sizes} is taken from a separate set of $3764$ trajectories, each with new patterns. After the parallel phase the serial schedule visits the currently correct sites first and the wrong ones afterwards, for up to eight rounds, in order to provoke an escape. A site damaged in the first pass of a round can be revisited in the second. A count of zero escapes is an observation about this schedule and these rounds, not a guarantee.
+
+\begin{table}[!tb]\centering
+\caption{Endpoint error (per cent), number of runs below $0.8\%$, and number of serial escapes among the runs that ended the parallel phase inside the sphere of the later bound. Escapes are counted through eight rounds or the first quiet round, whichever came first. At load $.1365$ and $40000$ units, 25 of 48 runs still changed in round eight.}\label{tab:sizes}
+\begin{tabular}{@{}lrcrr@{}}\toprule
+Load, damage, updates & $N$ & Mean error & Below $0.8\%$ & Escapes\\\midrule
+$.10$, $26\%$, 4 (limit $.610$) & 1000 & $1.094\pm.106$ & 190/300 & 0/267\\
+ & 4000 & $.722\pm.044$ & 93/144 & 0/144\\
+ & 12000 & $.692\pm.038$ & 41/64 & 0/64\\\addlinespace
+$.136$, $5\%$, 4 (limit $.768$) & 1000 & $.816\pm.043$ & 176/300 & 25/283\\
+ & 4000 & $.803\pm.030$ & 81/144 & 9/144\\
+ & 12000 & $.816\pm.024$ & 33/64 & 0/64\\\addlinespace
+$.1365$, $3.5\%$, 5 (limit $.779$) & 4000 & $.825\pm.030$ & 78/144 & 9/144\\
+ & 12000 & $.739\pm.026$ & 42/64 & 1/64\\
+ & 40000 & $.812\pm.019$ & 22/48 & 0/48\\\addlinespace
+$.05$, $39\%$, 5 (limit $.446$) & 1000 & $5.189\pm.459$ & 159/300 & 0/192\\
+ & 12000 & $1.063\pm.173$ & 37/64 & 0/55\\
+ & 64000 & $.676\pm.074$ & 43/64 & 0/64\\\bottomrule
+\end{tabular}
+\end{table}
+
+At load $.10$ about two thirds of the runs at $N=4000$ and $N=12000$ met the $0.8\%$ target. At load $.05$ and $39\%$ damage the mean at $64000$ units is still about three standard errors above the limit. The limiting error is very steep there: it is $.213\%$, $.446\%$ and $.849\%$ for damage $38.8\%$, $39\%$ and $39.2\%$, while the realized damage fraction at that size fluctuates by about $.19$ percentage points.
+
+\paragraph{Two failures.} Escapes from the later bound do occur in finite networks. Two of them were recomputed from the full integer matrix.
+\begin{itemize}[nosep]
+\item $N=1000$, load $.136$, damage rate $5\%$. The numbers of errors were $57,4,1,2,3$ at times $0$ to $4$. The endpoint target was met. The serial schedule then drove the number of errors through the sphere at $23$ up to $49$. The score at the end of the parallel phase was $.989272$, below the asymptotic sphere bound and below the observed crossing score $.994024$.
+\item $N=12000$, load $.1365$, damage rate $3.5\%$. The numbers of errors were $465$, $91$, $118$, $149$, $165$, $174$. The target required fewer than $96$ errors. The parallel phase ended with $174$, inside the sphere of $276$ errors, with score $1.018895$. The serial path later crossed the sphere and peaked at $310$ errors. At the crossing the score was $1.01977208$, so the maximum on this sphere exceeded the asymptotic upper bound of Proposition~\ref{prop:num2}(ii) by at least $.01729$.
+\end{itemize}
+A visited configuration gives only a lower bound for the maximum over the sphere; no maximization was performed. In the second case the score at the end of the parallel phase was above the asymptotic bound, and the path escaped nevertheless: Lemma~\ref{lem:trap} compares with the actual maximum. At $40000$ units and load $.1365$ the endpoint scores across 48 networks had sample standard deviation $.00306$ and standard error of the mean $.000442$. The latter is about 17 times the limiting surplus of $.00002555$ at this pair. No network size at which the guarantees become effective follows from the theorems or should be inferred from these experiments.
+
+\section{Limits of the results}
+
+\begin{itemize}[nosep]
+\item The cues are random. An exponentially small set of cues is excluded, and it depends on the target. No ball of adversarial cues of the stated sizes is covered.
+\item The endpoint bound and the later bound are different. After the parallel phase only the later bound is guaranteed, and the guarantee allows residual errors.
+\item The number of parallel updates is fixed before $N\to\infty$. The recursion for infinitely many updates, the edge of the basin of attraction and the critical load are not addressed. Theorem~C is sharp for three updates and the $0.8\%$ target only.
+\item The entry phase is parallel. A serial entry phase would require a different law.
+\item The condition used for trapping is sufficient and may be conservative.
+\item The computer-assisted part consists of finitely many strict inequalities checked in ball arithmetic. It relies on the correctness of the Arb library \cite{Arb}, the Python interpreter and the programs. The written proofs have not been formalized.
+\end{itemize}
+
+\appendix
+\section{Explicit formulas for three updates}\label{app:three}
+
+Let $m=1-2d$, $\alpha=\sqrt a$, and let $\mathsf B(x,y;\varrho)=\P(X>x,Y>y)$ for standard normals of correlation $\varrho$. We use $Q=1-\Phi$, the response matrix $G$ of Remark~\ref{rem:response} and standardized \emph{negative} noise, so that errors are upper tails. The cue sign is $j=\pm1$ with weights $W_1=1-d$, $W_{-1}=d$.
+
+\emph{First update.} $H_0=m+Y_0$. With $\mathsf z=m/\alpha$ the error is $p=Q(\mathsf z)$. The response is $\mathsf g=G_{10}=2\phi(\mathsf z)/\alpha$, and $C_{10}=m(1-2p)$ since $s_1$ is independent of $s_0$.
+
+\emph{Second update.} $V_1=s_1+\mathsf gs_0$ and $\mathsf b=\E V_1^2=1+2\mathsf gC_{10}+\mathsf g^2$. The noise $Y_1+\mathsf gY_0$ has variance $a\mathsf b$ and correlation $\varrho=(C_{10}+\mathsf g)/\sqrt{\mathsf b}$ with $Y_0$. Given the cue sign $j$, an error occurs above
+\[
+ y_j=\frac{1-2p+aj\mathsf g}{\alpha\sqrt{\mathsf b}},\qquad q_j=Q(y_j),\quad q=\sum_jW_jq_j,\qquad\mathsf h=G_{21}=\frac{2\sum_jW_j\phi(y_j)}{\alpha\sqrt{\mathsf b}},
+\]
+and $G_{20}=0$ because $H_1$ depends on $s_0$ and its own noise only. Further
+\[
+ C_{20}=m-2\sum_jW_jjq_j,\qquad C_{21}=1-2(p+q)+4\sum_jW_j\mathsf B(\mathsf z,y_j;\varrho).
+\]
+
+\emph{Third update.} $V_2=s_2+\mathsf hV_1$, $\mathsf D=\E V_2^2=1+2\mathsf h(C_{21}+\mathsf gC_{20})+\mathsf h^2\mathsf b$ and $\mathsf v=\alpha\sqrt{\mathsf D}$. The third noise has correlation $\varrho_0=(C_{20}+\mathsf h(C_{10}+\mathsf g))/\sqrt{\mathsf D}$ with the first and $\varrho_1=(C_{21}+\mathsf gC_{20}+\mathsf h\mathsf b)/\sqrt{\mathsf D\mathsf b}$ with the second. The input is $H_2=1-2q+\text{noise}+a\mathsf h(s_1+\mathsf gs_0)$. So the threshold depends on $s_1$: put
+\[
+ u_j=\frac{1-2q+a\mathsf h(1+\mathsf gj)}{\mathsf v},\qquad o_j=u_j-\frac{2a\mathsf h}{\mathsf v},\qquad\mathsf t(x)=Q\Bigl(\frac{\mathsf z-\varrho_0x}{\sqrt{1-\varrho_0^2}}\Bigr).
+\]
+An error occurs if the noise exceeds $u_j$, or if it lies in the strip $(o_j,u_j]$ and $s_1=-1$. Therefore
+\begin{equation}\label{eq:e3}
+ e_3=\sum_jW_j\bigl[Q(u_j)+\mathsf B(\mathsf z,o_j;\varrho_0)-\mathsf B(\mathsf z,u_j;\varrho_0)\bigr].
+\end{equation}
+With $c_j$ the difference of the two $\mathsf B$ terms and $e^{(j)}$ the bracket, $C_{30}=m-2\sum_jW_jje^{(j)}$ and $C_{31}=1-2(p+e_3)+4\sum_jW_j\mathsf B(\mathsf z,o_j;\varrho_0)$. The probability of errors at both times two and three lies in $\mathsf B(y_j,u_j;\varrho_1)+[0,c_j]$ given $j$. This gives an enclosure of $C_{32}$ and avoids a trivariate integral. The responses are $G_{31}=0$ and
+\begin{align*}
+ \mathsf H&=G_{32}=\frac2{\mathsf v}\sum_jW_j\bigl[\phi(u_j)(1-\mathsf t(u_j))+\phi(o_j)\mathsf t(o_j)\bigr],\\
+ \mathsf J&=G_{30}=\mathsf g\sum_jW_j\Bigl[Q\Bigl(\frac{o_j-\varrho_0\mathsf z}{\sqrt{1-\varrho_0^2}}\Bigr)-Q\Bigl(\frac{u_j-\varrho_0\mathsf z}{\sqrt{1-\varrho_0^2}}\Bigr)\Bigr].
+\end{align*}
+The second formula is twice the density of the first noise at its threshold times the conditional probability of the strip, averaged over the cue sign: only on the strip does a change of $s_1$ change $s_3$, and then $s_3$ jumps by two. Finally $V_3=s_3+\mathsf HV_2+\mathsf Js_0$, and $S_3=(1-2e_3)^2+a(\E V_3^2-1)$ with
+\[
+ \E V_3^2-1=2\mathsf H\bigl(C_{32}+\mathsf h(C_{31}+\mathsf gC_{30})\bigr)+2\mathsf JC_{30}+\mathsf H^2\mathsf D+\mathsf J^2+2\mathsf H\mathsf J\bigl(C_{20}+\mathsf h(C_{10}+\mathsf g)\bigr).
+\]
+
+\section{Enclosures on rectangles}\label{app:box}
+
+All computations use midpoint--radius arithmetic with outward rounding \cite{Arb}. Inputs are decimal strings, integers or rationals.
+
+\emph{Bivariate tails.} Differentiation of the normal density in the correlation gives
+\[
+ \mathsf B(x,y;\varrho)=Q(x)Q(y)+\frac1{2\pi}\int_0^\varrho\exp\Bigl(-\frac{(x+y)^2}{4(1+t)}-\frac{(x-y)^2}{4(1-t)}\Bigr)\frac{dt}{\sqrt{1-t^2}} .
+\]
+At the midpoint of the parameters, the interval $[0,\varrho]$ is divided so that a piece starting at $l$ ends at $\min(\varrho,(1+l)/2)$. On a piece with centre $t_0$ and half-length $\ell$ the integrand is analytic on the disk of radius $\mathsf R=.9(1-t_0)$, where the real parts of $1/(1\pm t)$ are positive and the modulus is at most $1/(1-t_0-\mathsf R)$. Taylor expansion through degree $17$ therefore has a pointwise error of at most $(\ell/\mathsf R)^{18}/((1-\ell/\mathsf R)(1-t_0-\mathsf R))$; odd terms integrate to zero. The dependence on the parameters is enclosed by the mean value theorem, with
+$\partial_x\mathsf B=-\phi(x)Q((y-\varrho x)/\sqrt{1-\varrho^2})$, the symmetric formula in $y$, and $\partial_\varrho\mathsf B$ equal to the joint density. A coarse mode uses only $Q(x)Q(y)\le\mathsf B\le\min(Q(x),Q(y))$ for $\varrho>0$, and bounds the strip probability by its width times the range of $\phi\,\mathsf t$ on it.
+
+\emph{Affine forms.} On a rectangle with centre $(a_c,d_c)$ every quantity is represented as $\mathsf c+\mathsf uX_1+\mathsf vX_2$ with $\abs{X_1},\abs{X_2}\le1$ and interval coefficients, with the same two symbols for the load and the damage throughout. Products put the whole quadratic remainder into $\mathsf c$; unary functions and $\mathsf B$ use derivatives over the full range. Above load $.04$ the term $2w\sqrt a$ of $B_r(a)$ is subtracted from the score before the final conversion to an interval, so that the common dependence on $a$ is kept.
+
+\emph{A test for small loads.} On $(0,a_1]\times[0,d_1]$ with $m_1=1-2d_1>\alpha_1=\sqrt{a_1}$ the following uses only the corner. Since $\alpha\mapsto\phi(m/\alpha)/\alpha$ increases for $\alpha<m$, the numbers $p$ and $\mathsf g$ are at most their corner values $p_1$, $\mathsf g_1$. The standard deviation of the second noise is at most $t_1=\alpha_1(1+\mathsf g_1)$. If $y=(1-2p_1-a_1\mathsf g_1)/t_1>1$, then $q\le Q(y)$ and $\mathsf h\le\mathsf h_1=2\phi(y)/t_1$ by the same monotonicity. The third standard deviation is at most $\alpha_1(1+\mathsf h_1(1+\mathsf g_1))$, the feedback at most $a_1\mathsf h_1(1+\mathsf g_1)$ in modulus, and this bounds $e_3$. If $d_1$ and the three error bounds sum to less than $1/2$, then all $C_{ij}\ge0$. All coefficients of $V_3$ are nonnegative, so $\E V_3^2\ge1$ and $S_3\ge(1-2e_3)^2$, which is compared with $B_r(\max(a_1,.04))$. The first strip, loads in $(0,.03]$, passes this test as one rectangle.
+
+\emph{Covering.} An undecided closed rectangle is bisected at a rational point into two closed ones. Reaching a prescribed depth is an error, and the accepted areas are added exactly and compared with the target. The first-comparison cover (\prog{cover.py}) has $4695$ rectangles. No monotonicity of $e_3$ or $S_3$ is assumed. A second partition (\prog{boxes.py}), which separates the band between the two columns of Table~\ref{tab:rect}, has $3517$ rectangles; it uses the same evaluation code and is a check of the covering only. The covers for Theorem~D have $6075$ and $4761$ rectangles.
+
+\emph{The deadline.} \prog{edge.py} finds a rational bracket by bisection, then verifies the signs at its two ends, positivity of $\partial_de_3$ on the whole bracket by interval automatic differentiation of \eqref{eq:e3}, and the inequalities of Proposition~\ref{prop:num}(iii) on closed subdivisions of the other intervals, up to $d=1/2$.
+
+\section{Four and five updates}\label{app:paths}
+
+\emph{Sign histories.} Let $m_i,C,R$ be known for indices below $t$, and let $\mathsf X$ be centred normal in $\R^t$ with covariance $\mathsf K=aRCR^T$; it plays the role of the negative noise. For a sequence $(s_0,\dots,s_{t-1})$, with $s_t=-1$, put $\beta_i=m_i+a\sum_{l<i}R_{il}s_l$ and $\epsilon_i=s_{i+1}$. By \eqref{eq:rec} this history occurs, given $s_0$, exactly if $\epsilon_i(\beta_i-\mathsf X_i)>0$ for all $i<t$. The sum over histories of the cell probabilities, weighted by the law of $s_0$, is $e_t$, and
+\[
+ C_{tj}=m_j-2\,\E[s_j1_{\{s_t=-1\}}].
+\]
+Shifting the $i$-th noise coordinate moves the threshold $\beta_i$. So $G_{ti}$ is the weighted sum over the histories of $-2\epsilon_i$ times the density of $\mathsf X_i$ at $\beta_i$ times the probability of the other conditions given $\mathsf X_i=\beta_i$. Then $R_{t,<t}=G_{t,<t}R_{<t,<t}$.
+
+\emph{Cell probabilities.} Move the thresholds to $\beta+\tau\mathsf w$, with $\mathsf w_i=1+i/17+i^2/100$ and $\tau\ge0$. For a set $I$ of coordinates let $g_I(\tau)$ be the conditional probability of the conditions outside $I$ given that the coordinates in $I$ are at their thresholds. For $j\notin I$ the distance of the threshold $j$ from its conditional mean, in conditional standard deviations, is affine in $\tau$, say $d_{Ij}+c_{Ij}\tau$. Differentiation gives the triangular system
+\[
+ g_I'(\tau)=\sum_{j\notin I}\epsilon_jc_{Ij}\,\phi(d_{Ij}+c_{Ij}\tau)\,g_{I\cup\{j\}}(\tau),\qquad g_{\{0,\dots,t-1\}}=1 .
+\]
+All conditional variances and all $\abs{c_{Ij}}$ are verified to be positive. At a starting $\tau$ where every standardized threshold exceeds $14$ in modulus each $g_I$ is $0$ or $1$ up to $Q(14)$ times the number of free coordinates. The system is integrated back to $\tau=0$ by Taylor series. For a step $\ell$ use the disk of radius $4\ell$. There
+\[
+ \abs{\phi(d+c\,\cdot)}\le\frac1{\sqrt{2\pi}}\exp\Bigl\{\tfrac12\bigl[(4\ell\abs c)^2-(\abs{x}-4\ell\abs c)_+^2\bigr]\Bigr\},
+\]
+$x$ being the value of the argument at the centre. This gives recursively a bound $\mathsf M_I$ for $\abs{g_I}$ on the disk. By Cauchy's estimate the omitted terms from degree $n$ on contribute at most $4\mathsf M_I/(3\cdot4^n)$. The two conditional probabilities needed for the faces are $g_\emptyset$ and $g_{\{i\}}$.
+
+\prog{points.py} uses this method, checks overlap with the formulas of Appendix~\ref{app:three} at the third step, and then tests the strict inequalities. The points at load $.136$ are compared with the first bound $B_{.023}(.136)=1.002372557\ldots$; their scores are $1.002377853\ldots$ and $1.002410848\ldots$.
+
+\section{A second calculation}\label{app:second}
+
+The values at all points of Table~\ref{tab:points}, at all upper corners of Table~\ref{tab:rect}, at the ends of the brackets of Table~\ref{tab:edge}, and at corners of the rectangles of Theorem~D were computed again by programs that share no code with the ones above, apart from the Arb library. There the thresholds are moved from zero along the ray $\tau\beta$, $0\le\tau\le1$. At zero thresholds the cell probabilities follow from the moments of products of signs. For two signs the moment is $\frac2\pi\arcsin\varrho$. For four signs, multiply the correlations of the first coordinate with the others by $\tau$; differentiation in the correlations gives
+\[
+ \frac d{d\tau}\E\prod_{i=0}^3\sgn\mathsf X_i=\frac4{\pi^2}\sum_{j=1}^3\frac{\varrho_{0j}}{\sqrt{1-\tau^2\varrho_{0j}^2}}\arcsin\varrho_{\mathrm{rest}\mid0,j}(\tau),
+\]
+where the last correlation is that of the two remaining coordinates given coordinates $0$ and $j$. Both terminal signs are enumerated, so that normalization and consistency with the previous step can be checked, and $R$ is computed from its definition \eqref{eq:CR}. The remainder in the Taylor steps is bounded through $\abs{\P_\tau}\le\exp\bigl(\tfrac12(\operatorname{Im}\tau)^2\beta^T\mathsf K^{-1}\beta\bigr)$, which also bounds the conditional probabilities.
+
+A further program splits $e_3$ by the sign $s_1$ into two bivariate probabilities and verifies the deadline separately. It gives the narrower enclosures
+\begin{center}
+\begin{tabular}{@{}cc@{\hspace{3em}}cc@{}}\toprule
+$a$ & $100d_*$ & $a$ & $100d_*$\\\midrule
+.05 & 36.20236605--36.20236607 & .13 & 11.13263120--11.13263122\\
+.08 & 29.50873960--29.50873962 & .134 & \phantom{1}8.39587408--8.39587413\\
+.10 & 23.99162656--23.99162658 & .135 & \phantom{1}7.63373685--7.63373687\\
+.12 & 16.49101800--16.49101803 & &\\\bottomrule
+\end{tabular}
+\end{center}
+The second bound of Section~\ref{sec:second} was also recomputed, with complex ball quadrature for $\E b(\abs{z+\kappa g})$ in place of the sum over $8192$ bins used in \prog{lift.py}.
+
+\section{The replay package}\label{app:package}
+
+The accompanying package contains the programs, their expected output, checksums and pinned versions. The command \prog{python replay.py} runs the interval checks and the controls in sequence and exits with a nonzero status on any failure; \prog{python replay.py first} runs only what Theorems A--C use and evaluates no two-level bound. Both modes check the common list of file checksums. The simulations are run separately. The programs contain no \texttt{assert} statements. Theorem~A has no computational input. The replay ends with damage controls: copies of the programs in which a formula, a parameter or a claimed bound has been altered must be rejected.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.36\textwidth}>{\raggedright\arraybackslash}p{.58\textwidth}@{}}\toprule
+Statement & Programs\\\midrule
+Pairs in \eqref{eq:pairs} and the adapted constants & \prog{programs/constants.py}, \prog{independent/shell\_check.py}\\
+Proposition~\ref{prop:num}(i), Table~\ref{tab:rect} & \prog{programs/cover.py}; \prog{independent/boxes.py first}, \prog{witness.py first}\\
+Proposition~\ref{prop:num}(ii), Table~\ref{tab:points} & \prog{programs/points.py first}; \prog{independent/witness.py first}\\
+Proposition~\ref{prop:num}(iii), Table~\ref{tab:edge} & \prog{programs/edge.py}; \prog{independent/transition.py}, \prog{witness.py first}\\
+Proposition~\ref{prop:num2}, Remark~\ref{rem:138} & \prog{programs/lift.py}, \prog{programs/points.py second}; \prog{independent/shell\_check.py}, \prog{boxes.py second}, \prog{witness.py second}\\
+Remark~\ref{rem:radii} & \prog{independent/radius.py}\\
+Tables~\ref{tab:feedback}, \ref{tab:sizes} and the two failures (not part of the proof) & \prog{simulations/}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{AM} S. Amari and K. Maginu, Statistical neurodynamics of associative memory, \emph{Neural Networks} 1 (1988), 63--73. doi:10.1016/0893-6080(88)90022-6.
+\bibitem{AGS} D. J. Amit, H. Gutfreund and H. Sompolinsky, Storing infinite numbers of patterns in a spin-glass model of neural networks, \emph{Phys. Rev. Lett.} 55 (1985), 1530--1533. doi:10.1103/PhysRevLett.55.1530.
+\bibitem{BM} M. Bayati and A. Montanari, The dynamics of message passing on dense graphs, with applications to compressed sensing, \emph{IEEE Trans. Inform. Theory} 57 (2011), 764--785. doi:10.1109/TIT.2010.2094817.
+\bibitem{BBV} D. Boll\'e, J. Busquets Blanco and T. Verbeiren, The signal-to-noise analysis of the Little--Hopfield model revisited, \emph{J. Phys. A} 37 (2004), 1951--1969. doi:10.1088/0305-4470/37/6/001; arXiv:cond-mat/0307499 (equation numbers refer to this version).
+\bibitem{Bol} E. Bolthausen, An iterative construction of solutions of the TAP equations for the Sherrington--Kirkpatrick model, \emph{Comm. Math. Phys.} 325 (2014), 333--366. doi:10.1007/s00220-013-1862-3.
+\bibitem{Bosch} D. Bosch, A matrix Gordon inequality for non-convex min--max problems via nested Gibbs measures, arXiv:2612.20278 (2026).
+\bibitem{Bur94} D. Burshtein, Nondirect convergence radius and number of iterations of the Hopfield associative memory, \emph{IEEE Trans. Inform. Theory} 40 (1994), 838--847. doi:10.1109/18.335894.
+\bibitem{Bur98} D. Burshtein, Typical error pattern recovery of the Hopfield memory under error-tolerant conditions, \emph{IEEE Trans. Inform. Theory} 44 (1998), 861--865. doi:10.1109/18.661536.
+\bibitem{CCM1} F. Camilli, P. Contucci and E. Mingione, The solution of the Hopfield model with Gaussian patterns, arXiv:2610.32618 (2026).
+\bibitem{CCM2} F. Camilli, P. Contucci and E. Mingione, Interpolation is all you need: mean-field spin-glasses beyond convexity, arXiv:2612.24240 (2026).
+\bibitem{DGPZ} Y. Dandi, D. Gamarnik, F. Pernice and L. Zdeborov\'a, Sequential dynamics in Ising spin glasses, arXiv:2506.09877 (2025).
+\bibitem{FST} J. Feng, M. Shcherbina and B. Tirozzi, On the critical capacity of the Hopfield model, \emph{Comm. Math. Phys.} 216 (2001), 139--177. doi:10.1007/s002200000344.
+\bibitem{GDM} E. Gardner, B. Derrida and P. Mottishaw, Zero temperature parallel dynamics for infinite range spin glasses and neural networks, \emph{J. Physique} 48 (1987), 741--755. doi:10.1051/jphys:01987004805074100.
+\bibitem{GY} E. Golikov and G. Yang, Non-Gaussian tensor programs, \emph{Advances in Neural Information Processing Systems} 35 (2022).
+\bibitem{Hopfield} J. J. Hopfield, Neural networks and physical systems with emergent collective computational abilities, \emph{Proc. Natl. Acad. Sci. USA} 79 (1982), 2554--2558. doi:10.1073/pnas.79.8.2554.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} 66 (2017), 1281--1292. doi:10.1109/TC.2017.2690633.
+\bibitem{KP88} J. Koml\'os and R. Paturi, Convergence results in an associative memory model, \emph{Neural Networks} 1 (1988), 239--250. doi:10.1016/0893-6080(88)90029-9.
+\bibitem{KP93} J. Koml\'os and R. Paturi, Effect of connectivity in an associative memory model, \emph{J. Comput. System Sci.} 47 (1993), 350--373. doi:10.1016/0022-0000(93)90036-V.
+\bibitem{Lou} D. Loukianova, Lower bounds on the restitution error in the Hopfield model, \emph{Probab. Theory Related Fields} 107 (1997), 161--176. doi:10.1007/s004400050081.
+\bibitem{LV} M. L\"owe and F. Vermet, Capacity of an associative memory model on random graph architectures, \emph{Bernoulli} 21 (2015), 1884--1910. doi:10.3150/14-BEJ630.
+\bibitem{MPRV} R. J. McEliece, E. C. Posner, E. R. Rodemich and S. S. Venkatesh, The capacity of the Hopfield associative memory, \emph{IEEE Trans. Inform. Theory} 33 (1987), 461--482. doi:10.1109/TIT.1987.1057328.
+\bibitem{Mou} J.-C. Mourrat, Nonconvex interactions in mean-field spin glasses, \emph{Probab. Math. Phys.} 2 (2021), 281--339. doi:10.2140/pmp.2021.2.281; arXiv:2004.01679v8 (theorem numbers refer to this version).
+\bibitem{Newman} C. M. Newman, Memory capacity in neural network models: rigorous lower bounds, \emph{Neural Networks} 1 (1988), 223--238. doi:10.1016/0893-6080(88)90028-7.
+\bibitem{Pan} D. Panchenko, The free energy in a multi-species Sherrington--Kirkpatrick model, \emph{Ann. Probab.} 43 (2015), 3494--3513. doi:10.1214/14-AOP967.
+\bibitem{PZ} A. E. Patrick and V. A. Zagrebnov, On the parallel dynamics for the Little--Hopfield model, \emph{J. Stat. Phys.} 63 (1991), 59--71. doi:10.1007/BF01026592.
+\bibitem{RTA} K. R. R. Ranasinghe, T. Takahashi and G. T. F. de Abreu, On the state evolution of approximate message passing with discontinuous denoisers, arXiv:2610.08256 (2026).
+\bibitem{RV} C. Rush and R. Venkataramanan, Finite sample analysis of approximate message passing algorithms, \emph{IEEE Trans. Inform. Theory} 64 (2018), 7264--7286. doi:10.1109/TIT.2018.2816681.
+\bibitem{Sto} M. Stojnic, Capacity of the Hebbian--Hopfield network associative memory, arXiv:2403.01907 (2024).
+\bibitem{Tal} M. Talagrand, Rigorous results for the Hopfield model with many patterns, \emph{Probab. Theory Related Fields} 110 (1998), 177--275. doi:10.1007/s004400050148.
+\bibitem{Vit} R. A. Vitale, Some comparisons for Gaussian processes, \emph{Proc. Amer. Math. Soc.} 128 (2000), 3043--3047. doi:10.1090/S0002-9939-00-05367-3.
+\bibitem{WZF} T. Wang, X. Zhong and Z. Fan, Universality of approximate message passing algorithms and tensor networks, \emph{Ann. Appl. Probab.} 34 (2024), 3943--3994. doi:10.1214/24-AAP2056.
+\bibitem{Yang} G. Yang, Tensor programs III: neural matrix laws, arXiv:2009.10685v3 (2021).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,15 @@
+common constants r [0.03000 +/- 1e-10] a from [0.04000 +/- 1e-10] 8r^2log(1/r) [0.025247217 +/- 1.40e-10] L [0.33608390 +/- 2.84e-9] absorption [1.0089085 +/- 1.10e-8]
+common constants r [0.02700 +/- 1e-10] a from [0.1300 +/- 3e-9] 8r^2log(1/r) [0.021064708 +/- 1.85e-10] L [0.48521816 +/- 2.57e-9] absorption [1.4861381 +/- 3.80e-9]
+common constants r [0.02550 +/- 3e-10] a from [0.1340 +/- 3e-9] 8r^2log(1/r) [0.019086538 +/- 3.47e-10] L [0.48490595 +/- 4.12e-9] absorption [1.4851391 +/- 4.69e-8]
+common constants r [0.02500 +/- 1e-10] a from [0.1350 +/- 3e-9] 8r^2log(1/r) [0.018444397 +/- 2.71e-10] L [0.48431360 +/- 1.03e-9] absorption [1.4832435 +/- 2.33e-8]
+common constants r [0.02300 +/- 1e-10] a from [0.1360 +/- 3e-9] 8r^2log(1/r) [0.015964209 +/- 1.82e-10] L [0.47776203 +/- 6.96e-10] absorption [1.4622785 +/- 1.78e-9]
+rejected r .025 a .04 with common constants: absorption
+adapted constants r [0.03000 +/- 1e-10] a from .04 u [0.025248217 +/- 1.40e-10] k [1.7098512 +/- 2.11e-8] absorption [1.0754915 +/- 2.14e-8]
+adapted constants r [0.02700 +/- 1e-10] a from .04 u [0.021065708 +/- 1.85e-10] k [1.7356715 +/- 4.97e-8] absorption [1.0635551 +/- 8.69e-9]
+adapted constants r [0.02550 +/- 3e-10] a from .04 u [0.019087538 +/- 3.47e-10] k [1.7487145 +/- 2.21e-8] absorption [1.0567710 +/- 1.93e-9]
+adapted constants r [0.02500 +/- 1e-10] a from .04 u [0.018445397 +/- 2.71e-10] k [1.7530832 +/- 2.89e-8] absorption [1.0543813 +/- 2.40e-8]
+adapted constants r [0.02400 +/- 3e-10] a from .04 u [0.017187464 +/- 2.76e-10] k [1.7618535 +/- 4.73e-9] absorption [1.0494023 +/- 3.47e-8]
+adapted constants r [0.02300 +/- 1e-10] a from .04 u [0.015965209 +/- 1.82e-10] k [1.7706692 +/- 1.60e-8] absorption [1.0441484 +/- 1.08e-8]
+adapted constants r [0.02100 +/- 3e-10] a from .04 u [0.013630485 +/- 4.64e-10] k [1.7884455 +/- 4.08e-8] absorption [1.0327726 +/- 1.27e-8]
+adapted constants r [0.01670 +/- 3e-10] a from .04 u [0.0091315163 +/- 4.41e-11] k [1.8274058 +/- 3.07e-8] absorption [1.0039830 +/- 2.66e-9]
+PASS constants

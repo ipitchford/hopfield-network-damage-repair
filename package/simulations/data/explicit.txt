@@ -1,0 +1,7 @@
+1000 136 trial 265 counts 57 4 1 2 3 scaled score 989272
+shell reached round 4 site 716 bad 23 score numerator 994024
+peak 49 after eight 48
+12000 1638 trial 20 counts 465 91 118 149 165 174 scaled score 146720908
+shell reached round 6 site 10589 bad 276 score numerator 146847180
+peak 310 after eight 307
+PASS

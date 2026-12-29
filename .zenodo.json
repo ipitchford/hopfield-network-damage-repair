@@ -1,0 +1,201 @@
+{
+ "title": "How much damage can a Hopfield network repair? Recall of every stored pattern at explicit loads",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> How much damage can a Hopfield network repair? Recall of every stored pattern at explicit loads</p><p><strong>Question.</strong> A Hopfield network is a mathematical model of a memory. It stores many patterns of signs in one table of connections and tries to restore a damaged pattern by letting every unit follow a weighted vote of the others. How badly can a stored pattern be damaged and still come back?</p><p><strong>Result.</strong> The paper proves guarantees with explicit numbers for independent random patterns and the standard Hebb rule. The load is the number of patterns divided by the number of units. At load .10, a pattern with 26% random errors has fewer than 0.8% errors after four parallel updates; at load .12 the same holds from 17.5%. Afterwards the error stays below 3%, a separate and weaker bound, under every order in which units are updated one at a time. For large networks this holds for every stored pattern at once and for all but an exponentially small proportion of the damaged copies. At seven loads, the damage at which three updates no longer reach the 0.8% target is located: at load .12 it lies between 16.490% and 16.492%. Four updates also suffice from 5% damage at load .136, and a separate theorem reaches load .1365.</p><p><strong>What is new.</strong> Recall from large random damage at small load was proved by Burshtein in 1998, and recall of all nearby cues at small load by Komlós and Paturi in 1988. New, to our knowledge, are guarantees at explicit loads up to .1365, over several updates and with later confinement, for every stored pattern at once, and the matching failure statement.</p><p><strong>Scope.</strong> The damage is random; damage chosen by an adversary is not covered. Residual errors are allowed. The results concern large networks, and no usable size follows from them: some finite networks in the simulations fail, and the paper shows them. The failure statement concerns three updates and the 0.8% target only. The network is a model, and nothing is claimed about real brains or modern AI systems.</p><p><strong>Method.</strong> A law with exponentially small failure probability follows a fixed number of parallel updates. A bound on the energy over a sphere of configurations around each pattern then confines all later motion. The finitely many numerical inequalities are verified in interval arithmetic, and the programs are included. The theorem for the highest loads also rests on a synchronization theorem quoted from Mourrat, whose statement was read and whose proof was not checked.</p><p><strong>Earlier work.</strong> The recursion for parallel updates is due to Bollé, Busquets Blanco and Verbeiren. The scheme of correction followed by trapping is that of Komlós and Paturi. Energy barriers around stored patterns were proved by Newman, Loukianova, Talagrand, and Feng, Shcherbina and Tirozzi.</p><p><strong>Assurance.</strong> AI-assisted checks. One reader with no part in the work read the complete 30-page draft, found all four theorems sound and asked for minor changes. The author made them, and later rewrote the account of Burshtein&#x27;s paper after reading it in full. No further reader has read the changed version. Not peer reviewed; not formally verified.</p><p><strong>Files.</strong> One ZIP file holds the paper with its source, the programs, their expected output, the simulation data and the documentation. The separate PDF is the paper alone.</p><p><strong>Author and licence.</strong> Author: Anonymous. Everything in the package, the programs included: CC0-1.0. The fonts embedded in the PDF keep their own licences (licences/FONTS.txt). Cited works keep their own rights.</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-29",
+ "keywords": [
+  "Hopfield network",
+  "associative memory",
+  "storage capacity",
+  "basin of attraction",
+  "error correction",
+  "parallel dynamics",
+  "Gaussian comparison inequalities",
+  "spin glasses",
+  "interval arithmetic",
+  "computer-assisted proof"
+ ],
+ "notes": "Everything in the package, the programs included: CC0-1.0. The fonts embedded in the PDF keep their own licences (licences/FONTS.txt). Cited works keep their own rights. Not peer reviewed.",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/hopfield-network-damage-repair/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/hopfield-network-damage-repair/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1016/0893-6080(88)90022-6",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1103/PhysRevLett.55.1530",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2010.2094817",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1088/0305-4470/37/6/001",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s00220-013-1862-3",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:2612.20278",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1109/18.335894",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/18.661536",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:2610.32618",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2612.24240",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2506.09877",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1007/s002200000344",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1051/jphys:01987004805074100",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/8707924df5e207fa496f729f49069446-Abstract-Conference.html",
+   "relation": "references",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1073/pnas.79.8.2554",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TC.2017.2690633",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/0893-6080(88)90029-9",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/0022-0000(93)90036-V",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s004400050081",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.3150/14-BEJ630",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.1987.1057328",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.2140/pmp.2021.2.281",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/0893-6080(88)90028-7",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/14-AOP967",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/BF01026592",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:2610.08256",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1109/TIT.2018.2816681",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:2403.01907",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1007/s004400050148",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1090/S0002-9939-00-05367-3",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/24-AAP2056",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:2009.10685",
+   "relation": "references",
+   "scheme": "arxiv"
+  }
+ ],
+ "doi": "10.5281/zenodo.25764802"
+}

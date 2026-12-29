@@ -1,0 +1,78 @@
+{
+ "schemaVersion": "1.0",
+ "release": "hopfield-network-damage-repair",
+ "version": "0.1.0-candidate",
+ "doi": "10.5281/zenodo.25764802",
+ "conceptDoi": "10.5281/zenodo.25764801",
+ "authors": [
+  "Anonymous"
+ ],
+ "status": "unrefereed candidate; AI-assisted; written proof with finitely many numerical inequalities verified in interval arithmetic; not peer reviewed; not formally verified",
+ "setting": "Hopfield network with N units and M independent uniform patterns in {-1,1}^N, weights J_ij = (1/N) sum_mu xi_i^mu xi_j^mu for i != j and J_ii = 0. Units take the sign of their input; a unit with input zero keeps its sign. Load a = lim M/N. A cue at damage rate d is a stored pattern with every sign flipped independently with probability d. The error fraction is the proportion of units that differ from the target pattern. All statements are asymptotic in N.",
+ "claims": [
+  {
+   "id": "theorem-A",
+   "paperLocation": "Theorem A, Section 2.2",
+   "statement": "For a fixed number T of parallel updates, a fixed load a > 0 and damage rate d in [0,1] (or a = 0 and d < 1/2) and every eps > 0 there is c > 0 such that, for large N, with probability at least 1 - exp(-cN) over the patterns, for every stored pattern, all cues at damage rate d outside a set of conditional probability at most exp(-cN) have error fraction within eps of e_t(a,d) and score within eps of S_t(a,d) for all t <= T. The numbers e_t and S_t are given by an explicit recursion.",
+   "evidence": "written proof, Sections 5 to 7; no computational input"
+  },
+  {
+   "id": "theorem-B",
+   "paperLocation": "Theorem B, Section 2.3, Tables 2.1 to 2.3",
+   "statement": "For every row of Tables 2.1 to 2.3 (loads, damage rates, number T of parallel updates, endpoint bound e_*, later bound rho) and large N, with probability at least 1 - exp(-cN) over the patterns, for every stored pattern and every damage rate in the row, all cues outside a set of conditional probability at most exp(-cN) have error fraction below e_* after T parallel updates and below rho at all later times under every serial schedule; only finitely many signs change, and the network settles if every site is visited infinitely often. Examples: load .10, damage 26%, four updates, below 0.8%, later below 3%; load .12, damage 17.5%, four updates, below 0.8%, later below 3%; load .136, damage 5%, four updates, below 0.8%, later below 2.3%.",
+   "evidence": "written proof, Sections 7 to 9, with inequalities verified in interval arithmetic by package/programs"
+  },
+  {
+   "id": "theorem-C",
+   "paperLocation": "Theorem C, Section 2.4, Table 2.4",
+   "statement": "At each of the loads .05, .08, .10, .12, .13, .134 and .135 the equation e_3(a,d) = .008 has exactly one solution d_* in [0,1/2], enclosed in Table 2.4 (for example between 16.490% and 16.492% at load .12). Below d_* the conclusion of Theorem B holds with three updates, endpoint bound 0.8% and later bound 3%. Above d_*, up to 50% damage, all but an exponentially small proportion of the cues have more than 0.8% errors after three parallel updates, for every stored pattern.",
+   "evidence": "written proof, Section 9, with inequalities verified in interval arithmetic"
+  },
+  {
+   "id": "theorem-D",
+   "paperLocation": "Theorem D, Section 2.5",
+   "statement": "The conclusion of Theorem B also holds with three updates, endpoint bound 0.8% and later bound 2.4% on five rectangles with loads between .13560 and .13600, and with five updates, endpoint bound 0.8% and later bound 2.3% at load .1365 and damage 3.5%.",
+   "evidence": "written proof, Section 10, with inequalities verified in interval arithmetic; rests on a synchronization theorem quoted from Mourrat (2021), Theorem 5.3, whose statement was read and whose proof was not checked"
+  }
+ ],
+ "illustrationsNotProofs": [
+  "Section 11 of the paper: simulations of networks with up to 64,000 units. Some of them miss the endpoint bound and some leave the later bound; the paper shows both."
+ ],
+ "open": [
+  "Cues with damage chosen by an adversary, at these loads.",
+  "A network size from which the statements hold.",
+  "The edge of the basin of attraction without a deadline, and the critical load for recall.",
+  "Recall when the units are updated one at a time from the start.",
+  "Theorem D without the quoted synchronization theorem."
+ ],
+ "notClaimed": [
+  "The first theorem, or the first numerical load, for recall at linear load, or the first basin of attraction. Komlós and Paturi (1988) and Burshtein (1998) proved recall at small linear load.",
+  "Novelty of recall from large random damage at small load, which is due to Burshtein (1998).",
+  "Discovery of the recursion for parallel updates, which is due to Bollé, Busquets Blanco and Verbeiren (2004).",
+  "Exact recall. Residual errors are allowed, and after the parallel phase only the later bound is guaranteed.",
+  "Every cue. The damage is random, an exponentially small set of cues is excluded, and this set may depend on the pattern.",
+  "Adversarial damage.",
+  "Sharpness beyond three parallel updates and the 0.8% criterion. A cue that misses this deadline may still be repaired later.",
+  "A usable network size. Some finite networks in the simulations fail.",
+  "Anything about real brains or about modern AI systems.",
+  "Absolute priority. The searches had a limited scope.",
+  "Formal verification."
+ ],
+ "dependencies": [
+  {
+   "name": "python-flint 0.9.0 (Arb/FLINT)",
+   "role": "ball arithmetic in all programs that support the proof"
+  },
+  {
+   "name": "NumPy 2.4.4 and a C++17 compiler",
+   "role": "simulations, not used in the proof and not run by the replay"
+  }
+ ],
+ "verification": {
+  "command": "python3 -B package/replay.py",
+  "expectedFinalLine": "ALL PASS",
+  "expectedExitStatus": 0,
+  "approximateTime": "about four minutes on one core",
+  "boundary": "The programs verify finitely many strict inequalities between limiting numbers. No program checks the probabilistic arguments, and Theorem A has no computational input."
+ }
+}

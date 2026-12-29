@@ -1,0 +1,501 @@
+{
+ "schemaVersion": "1.0",
+ "note": "The comparison rests on searches of limited scope, all made on 29 December 2026; it is not a proof of novelty. zbMATH, MathSciNet and the Hexagon archive were not searched, and most hits were judged by title or abstract. How to read the entries under searches: \"query\" is the string as it was sent, \"corpus\" the one service that received it, \"filter\" a restriction sent with it, \"timeUtc\" the time of the request or of the start of the program that sent it, and \"result\" what came back. Each string was matched with a logged call that ran it, and each stated number with the output of that call. The entries are a selection of the queries that bear on the claim; look-ups of single papers and lists of citing papers are left out. The field name sourcesReadInFull is fixed by the file format. Only the first source listed there was read in full; the field readWhat says what was read.",
+ "searchesWithoutQuery": [
+  {
+   "date": "2026-12-29",
+   "service": "arXiv",
+   "topic": "titles in the listings of new and recent papers in math.PR, cond-mat.dis-nn, math-ph, cs.NE, cs.LG, stat.ML, math.ST, cs.IT, q-bio.NC and cond-mat.stat-mech, filtered by title",
+   "wording": "none; listings were read and no query was sent",
+   "result": "no title on recall in the classical Hopfield network"
+  },
+  {
+   "date": "2026-12-29",
+   "service": "OpenAlex",
+   "topic": "lists of works that cite Komlós and Paturi (1988), Burshtein (1994, 1998), Loukianova (1997), Talagrand (1998) and Stojnic (2024)",
+   "wording": "none; citation lists were read by title and abstract",
+   "result": "no work with a recall guarantee at a stated load near .1"
+  }
+ ],
+ "notRead": "Seen only as abstracts or through citations in other papers: Burshtein (1994), Komlós and Paturi (1993), Newman (1988), Loukianova (1997), Talagrand (1998), Gardner, Derrida and Mottishaw (1987), Amari and Maginu (1988), Patrick and Zagrebnov (1991), both papers of Camilli, Contucci and Mingione (2026), Hopfield (1982), and Amit, Gutfreund and Sompolinsky (1985). The paper of Vitale (2000) is cited for a standard inequality and was not consulted.",
+ "contributionMap": [
+  {
+   "claim": "Recall of every stored pattern from a stated random damage at explicit loads up to .1365, over several parallel updates and with later confinement under every serial order, with the matching failure statement for three updates",
+   "unit": "statement",
+   "paperLocation": "Theorems B, C and D",
+   "searches": [
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:39",
+     "query": "titles.title:Hopfield AND (capacity OR retrieval OR basin OR recall OR attraction) AND publicationYear:[2025 TO 2026]",
+     "corpus": "DataCite",
+     "result": "70 records; the newest 30 were seen by title. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:39",
+     "query": "Hopfield AND (theorem OR proof OR rigorous) AND capacity AND registered:[2026-06-01 TO 2026-12-31]",
+     "corpus": "DataCite",
+     "result": "28 records. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:39",
+     "query": "\"associative memory\" AND (rigorous OR theorem) AND registered:[2026-08-01 TO 2026-12-31]",
+     "corpus": "DataCite",
+     "result": "144 records; the newest 30 were seen by title. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:39",
+     "query": "\"basin of attraction\" AND Hopfield",
+     "corpus": "DataCite",
+     "result": "19 records. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:43",
+     "query": "error correction associative memory linear number of patterns energy landscape",
+     "corpus": "OpenAlex",
+     "result": "The 8 records shown include Komlós and Paturi (1988). No other is a guarantee of recall."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:48",
+     "query": "Hopfield network rigorous proof every stored pattern recalled from corrupted input linear load 0.1 basin of attraction theorem asynchronous dynamics 2026",
+     "corpus": "web search",
+     "result": "Ten links, among them Stojnic (2024) and a preprint of 2026 on dense associative memories, arXiv:2604.12811. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:50",
+     "query": "hopfield recall corrupted theorem",
+     "corpus": "GitHub issues and pull requests",
+     "result": "4 results, none on this question."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:50",
+     "query": "hopfield basin of attraction",
+     "corpus": "GitHub issues and pull requests",
+     "result": "22 results, 8 seen by title, none a theorem on recall."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:50",
+     "query": "Burshtein Hopfield",
+     "corpus": "GitHub issues and pull requests",
+     "result": "No result."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "Hopfield basin of attraction proof linear load",
+     "corpus": "OpenAlex",
+     "result": "80 records, 7 seen. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2024-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "associative memory provable error correction constant fraction corrupted linear capacity Hebbian",
+     "corpus": "OpenAlex",
+     "result": "9 records, 7 seen. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2024-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "Burshtein typical error pattern recovery Hopfield",
+     "corpus": "OpenAlex",
+     "result": "10 records, 4 seen, among them Löwe and Vermet (2015); the paper of Burshtein was not among the four."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:32",
+     "query": "rigorous proof basin of attraction Hopfield model linear load constant fraction corrupted \"energy barrier\" dynamics theorem all patterns 2025 2026 arXiv state evolution",
+     "corpus": "web search",
+     "result": "Ten links, among them Stojnic (2024) and Feng, Shcherbina and Tirozzi. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:23",
+     "query": "Hopfield recall",
+     "corpus": "OpenAlex",
+     "result": "963 records; the newest 15 were seen by title. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2026-06-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:23",
+     "query": "Hopfield basin attraction",
+     "corpus": "OpenAlex",
+     "result": "221 records; the newest 15 were seen by title. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2026-06-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:23",
+     "query": "hopfield recall proof",
+     "corpus": "GitHub repositories",
+     "result": "No result.",
+     "filter": "updated:>2026-10-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:36",
+     "query": "titles.title:(Hopfield OR \"associative memory\" OR \"associative memories\") AND created:[2026-12-20 TO *]",
+     "corpus": "DataCite",
+     "result": "19 records, none on recall in the classical network."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:37",
+     "query": "descriptions.description:(Hopfield AND (corrupted OR damage OR errors OR \"basin of attraction\")) AND created:[2026-12-01 TO *]",
+     "corpus": "DataCite",
+     "result": "10 records, none a guarantee of recall for this network."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "Hopfield network recall of every stored pattern from corrupted cue theorem",
+     "corpus": "OpenAlex",
+     "result": "12 records. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2026-10-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "Hopfield model basin of attraction rigorous linear load",
+     "corpus": "OpenAlex",
+     "result": "15 records, among them one on stored patterns as fixed points of memories of odd degree. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from_publication_date:2026-10-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "Hopfield network recall corrupted patterns theorem",
+     "corpus": "Crossref",
+     "result": "33,733 loosely matched records; the 25 shown were seen by title. None is a guarantee of recall at a stated load near .1.",
+     "filter": "from-created-date:2026-11-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "hopfield theorem created:>2026-12-01",
+     "corpus": "GitHub issues and pull requests",
+     "result": "93 results; the 30 shown were seen by title. None is a guarantee of recall at a stated load near .1."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "hopfield created:>2026-12-15",
+     "corpus": "GitHub repositories",
+     "result": "17 repositories, none with a theorem on recall in this network."
+    }
+   ],
+   "closestPriorWork": "Komlós and Paturi (1988): all cues within a small constant fraction, at a sufficiently small load without a stated value; stronger in covering adversarial cues. Burshtein (1998): random damage at any rate below one half at sufficiently small load, with one worked point at load .02 and damage 9% for the first update. A public manuscript by Zhou (November 2026, unrefereed) states a value of the critical capacity; it concerns the energies near a pattern and not the dynamics, and it was not checked. No earlier guarantee at these loads was found.",
+   "verdict": "new-in-bounded-search"
+  },
+  {
+   "claim": "An exponentially accurate law for a fixed number of parallel updates with binary patterns and the hard sign, for every stored pattern at once",
+   "unit": "statement",
+   "paperLocation": "Theorem A",
+   "searches": [
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:43",
+     "query": "Little-Hopfield model parallel dynamics rigorous",
+     "corpus": "OpenAlex",
+     "result": "The 8 records shown include Talagrand (1998). None is a law of this kind for the Hopfield network with an error bound."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:43",
+     "query": "Hopfield retrieval approximate message passing state evolution proof",
+     "corpus": "OpenAlex",
+     "result": "The 8 records shown include work of Mézard and of Dudeja and co-authors. None is a law of this kind for the Hopfield network with an error bound."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "rigorous results retrieval dynamics Hopfield two steps parallel theorem",
+     "corpus": "OpenAlex",
+     "result": "264 records, 5 seen. None is a law of this kind for the Hopfield network with an error bound."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "state evolution approximate message passing discontinuous sign nonlinearity theorem",
+     "corpus": "OpenAlex",
+     "result": "564 records, 7 seen, among them Ranasinghe, Takahashi and de Abreu (2026).",
+     "filter": "from_publication_date:2010-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "finite sample exponential concentration approximate message passing rectangular matrix",
+     "corpus": "OpenAlex",
+     "result": "764 records, 7 seen. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2010-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "Hopfield network iteration conditioning technique theorem state evolution without Onsager",
+     "corpus": "OpenAlex",
+     "result": "50 records, 7 seen. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2010-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "sign iteration random matrix memory rigorous Hopfield parallel dynamics finite time",
+     "corpus": "OpenAlex",
+     "result": "331 records, 7 seen. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2010-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "Hopfield parallel dynamics rigorous retrieval",
+     "corpus": "OpenAlex",
+     "result": "404 records, 7 seen, among them an estimate of capacities by Stojnic (2026) for a modified rule. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2024-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:30",
+     "query": "Glauber dynamics Hopfield rigorous dynamical mean field theory",
+     "corpus": "OpenAlex",
+     "result": "44 records, 7 seen. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2024-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:33",
+     "query": "approximate message passing associative memory Hopfield rigorous",
+     "corpus": "OpenAlex",
+     "result": "The 8 records shown were seen by title. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2023-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:23",
+     "query": "Hopfield retrieval dynamics",
+     "corpus": "OpenAlex",
+     "result": "618 records; the newest 15 were seen by title. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2026-06-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "Hopfield retrieval parallel dynamics exact asymptotics proof",
+     "corpus": "OpenAlex",
+     "result": "32 records, 25 seen by title. None is a law of this kind for the Hopfield network with an error bound.",
+     "filter": "from_publication_date:2026-10-01"
+    }
+   ],
+   "closestPriorWork": "The recursion is due to Bollé, Busquets Blanco and Verbeiren (2004). A form without a rate, for one pattern, is close to a consequence of theorems of Yang (2021) and of Golikov and Yang (2022). Exponential bounds for Gaussian matrices and Lipschitz updates: Rush and Venkataramanan (2018). Jump discontinuities for Gaussian matrices: Ranasinghe, Takahashi and de Abreu (2026). The combination was not found in one statement.",
+   "verdict": "new-in-bounded-search"
+  },
+  {
+   "claim": "Correction to a small error followed by confinement through an energy barrier",
+   "unit": "method",
+   "paperLocation": "Sections 1 and 8",
+   "searches": [
+    {
+     "date": "2026-12-29",
+     "timeUtc": "07:50",
+     "query": "hopfield \"energy barrier\" patterns",
+     "corpus": "GitHub issues and pull requests",
+     "result": "3 results, none on this question."
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "08:33",
+     "query": "local search greedy Hopfield Gordon comparison energy barrier algorithm guarantee",
+     "corpus": "OpenAlex",
+     "result": "The 8 records shown were seen by title. None joins an energy barrier to a law for several updates.",
+     "filter": "from_publication_date:2023-01-01"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "17:38",
+     "query": "Hopfield model basin of attraction rigorous",
+     "corpus": "Crossref",
+     "result": "188,727 loosely matched records; the 25 shown were seen by title, none on this question.",
+     "filter": "from-created-date:2026-06-01"
+    }
+   ],
+   "closestPriorWork": "Komlós and Paturi (1988); energy barriers by Newman (1988), Loukianova (1997), Talagrand (1998), Feng, Shcherbina and Tirozzi (2001) and Stojnic (2024). Not new.",
+   "verdict": "known-cited"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "D. Burshtein, Typical error pattern recovery of the Hopfield memory under error-tolerant conditions, IEEE Trans. Inform. Theory 44 (1998)",
+   "usedFor": "recall from random damage at small linear load; one numerical load",
+   "readWhat": "in full, five pages",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1109/18.661536"
+  },
+  {
+   "citation": "J. Komlós, R. Paturi, Convergence results in an associative memory model, Neural Networks 1 (1988)",
+   "usedFor": "recall at small linear load; correction followed by trapping",
+   "readWhat": "the main lemma and Theorems 1 to 3",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1016/0893-6080(88)90029-9"
+  },
+  {
+   "citation": "D. Bollé, J. Busquets Blanco, T. Verbeiren, The signal-to-noise analysis of the Little-Hopfield model revisited, J. Phys. A 37 (2004)",
+   "usedFor": "the recursion for parallel updates",
+   "readWhat": "the equations of the recursion, (36) to (42) in the arXiv version",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1088/0305-4470/37/6/001"
+  },
+  {
+   "citation": "R. J. McEliece, E. C. Posner, E. R. Rodemich, S. S. Venkatesh, The capacity of the Hopfield associative memory, IEEE Trans. Inform. Theory 33 (1987)",
+   "usedFor": "recall at loads of order 1/log N",
+   "readWhat": "in part: the main theorem",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1109/TIT.1987.1057328"
+  },
+  {
+   "citation": "M. Löwe, F. Vermet, Capacity of an associative memory model on random graph architectures, Bernoulli 21 (2015)",
+   "usedFor": "recall from every cue in a ball at loads of order 1/log N",
+   "readWhat": "Theorem 3.3 and Corollary 3.4",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.3150/14-BEJ630"
+  },
+  {
+   "citation": "J. Feng, M. Shcherbina, B. Tirozzi, On the critical capacity of the Hopfield model, Comm. Math. Phys. 216 (2001)",
+   "usedFor": "energy barriers; the value .138 of the critical load",
+   "readWhat": "in part: the introduction and the theorems",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1007/s002200000344"
+  },
+  {
+   "citation": "M. Stojnic, Capacity of the Hebbian-Hopfield network associative memory, 2024",
+   "usedFor": "two levels of Gaussian comparison; barrier values",
+   "readWhat": "definitions and Section 4.1.2; proofs not checked",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://arxiv.org/abs/2403.01907"
+  },
+  {
+   "citation": "J.-C. Mourrat, Nonconvex interactions in mean-field spin glasses, Probab. Math. Phys. 2 (2021)",
+   "usedFor": "the synchronization theorem used in Theorem D",
+   "readWhat": "the statement of Theorem 5.3, arXiv version 8; the proof was not checked",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.2140/pmp.2021.2.281"
+  },
+  {
+   "citation": "G. Yang, Tensor programs III: neural matrix laws, 2021",
+   "usedFor": "a general limit theorem for Gaussian matrices",
+   "readWhat": "Theorem F.8 and the definitions it needs",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://arxiv.org/abs/2009.10685"
+  },
+  {
+   "citation": "E. Golikov, G. Yang, Non-Gaussian tensor programs, NeurIPS 35 (2022)",
+   "usedFor": "a general limit theorem for other entries",
+   "readWhat": "in part: Theorem 3.7",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/8707924df5e207fa496f729f49069446-Abstract-Conference.html"
+  },
+  {
+   "citation": "T. Wang, X. Zhong, Z. Fan, Universality of approximate message passing algorithms and tensor networks, Ann. Appl. Probab. 34 (2024)",
+   "usedFor": "universality for rectangular matrices",
+   "readWhat": "in part: Theorem 2.21 of the arXiv version",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1214/24-AAP2056"
+  },
+  {
+   "citation": "C. Rush, R. Venkataramanan, Finite sample analysis of approximate message passing algorithms, IEEE Trans. Inform. Theory 64 (2018)",
+   "usedFor": "exponential bounds for Gaussian matrices",
+   "readWhat": "in part: Theorem 1",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://doi.org/10.1109/TIT.2018.2816681"
+  },
+  {
+   "citation": "K. R. R. Ranasinghe, T. Takahashi, G. T. F. de Abreu, On the state evolution of approximate message passing with discontinuous denoisers, 2026",
+   "usedFor": "jump discontinuities for Gaussian matrices",
+   "readWhat": "in part: Theorem 1",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://arxiv.org/abs/2610.08256"
+  },
+  {
+   "citation": "Y. Dandi, D. Gamarnik, F. Pernice, L. Zdeborová, Sequential dynamics in Ising spin glasses, 2025",
+   "usedFor": "serial dynamics in another model",
+   "readWhat": "in part: Theorem 1",
+   "date": "2026-12-29",
+   "evidenceLocator": "https://arxiv.org/abs/2506.09877"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The damage is random.",
+   "closingQuestion": "Do the same loads allow recall from every cue within a stated distance?",
+   "triedOrSearched": "Komlós and Paturi cover all nearby cues at a small load without a stated value. The law for a fixed number of updates used here is a statement about random cues.",
+   "estimatedCost": "new research",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "A bound for every cue needs a different argument for the parallel phase.",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "No network size is given from which the guarantees hold.",
+   "closingQuestion": "How large must a network be?",
+   "triedOrSearched": "Simulations with up to 64,000 units are reported in Section 11. Some of them miss the endpoint bound and some leave the later bound.",
+   "estimatedCost": "new research",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "The constants in the exponential bounds are not explicit.",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "The number of parallel updates is fixed.",
+   "closingQuestion": "Where is the edge of the basin of attraction without a deadline?",
+   "triedOrSearched": "Theorem C locates the critical damage for three updates and the 0.8% criterion only.",
+   "estimatedCost": "new research",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "The law is not proved for a number of updates that grows with the network.",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "The first phase is parallel.",
+   "closingQuestion": "What happens if units are updated one at a time from the start?",
+   "triedOrSearched": "The confinement holds for every serial order, but only after the parallel phase.",
+   "estimatedCost": "new research",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "A serial first phase needs another law.",
+   "whyNotClosedNow": ""
+  },
+  {
+   "limitation": "Theorem D uses a quoted synchronization theorem.",
+   "closingQuestion": "Can the range of loads be extended without it?",
+   "triedOrSearched": "Theorems A, B and C do not use it and reach load .136.",
+   "estimatedCost": "new research",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "The proof of the quoted theorem was not checked.",
+   "whyNotClosedNow": ""
+  }
+ ],
+ "extensionScout": {
+  "by": "Evidence Press (AI-assisted)",
+  "date": "2026-12-29",
+  "proposals": [
+   "whole ranges of loads and damage rates instead of single pairs",
+   "a matching failure statement",
+   "loads above .136",
+   "adversarial cues"
+  ],
+  "actions": [
+   "the first three were carried out: Theorem B with Table 2.2, Theorem C and Theorem D",
+   "the last is not pursued in this release"
+  ]
+ }
+}
